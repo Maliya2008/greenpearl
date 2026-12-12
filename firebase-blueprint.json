@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "MediaAsset": {
+      "title": "Media Asset",
+      "description": "Metadata for an image stored in Cloudflare R2 and surfaced in the Green Pearl Admin Media Library.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "Cloudflare R2 object key under greenpearl/",
+          "minLength": 12,
+          "maxLength": 200,
+          "pattern": "^greenpearl/[a-zA-Z0-9_.\\-]+$"
+        },
+        "filename": {
+          "type": "string",
+          "description": "Sanitized filename stored in R2",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "url": {
+          "type": "string",
+          "description": "Serving URL (R2 public CDN URL or /media/r2/ proxy path)",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": [
+            "image/jpeg",
+            "image/jpg",
+            "image/png",
+            "image/webp",
+            "image/gif",
+            "image/svg+xml"
+          ]
+        },
+        "size": {
+          "type": "number",
+          "description": "File size in bytes"
+        },
+        "storage": {
+          "type": "string",
+          "enum": ["r2"]
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "uploadedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "key",
+        "filename",
+        "url",
+        "mimeType",
+        "size",
+        "storage",
+        "uploadedByUid",
+        "uploadedByEmail",
+        "createdAt"
+      ]
+    },
+    "SiteMediaSlot": {
+      "title": "Site Media Slot",
+      "description": "Tracks active image overrides, R2 bindings, captions, and deletion state for each page and section slot.",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "slotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "sectionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "src": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "r2Key": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "customAdded": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "pageId",
+        "slotId",
+        "sectionId",
+        "sectionName",
+        "label",
+        "src",
+        "r2Key",
+        "alt",
+        "caption",
+        "category",
+        "deleted",
+        "customAdded",
+        "updatedByUid",
+        "updatedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Allowlisted admin UID record for RBAC.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/media_assets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Uploaded Cloudflare R2 image asset records managed by verified Green Pearl admins."
+    },
+    "/site_media/{slotKey}": {
+      "schema": { "$ref": "#/entities/SiteMediaSlot" },
+      "description": "Per-page and per-section image slot overrides synced between the Admin Panel, Cloudflare R2, and the Site UI."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts."
+    }
+  }
+}

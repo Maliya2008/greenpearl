@@ -1,0 +1,628 @@
+// Green Pearl — Smooth Scrolling (Lenis) + GSAP ScrollTrigger Animations across all pages
+
+let lenis = null;
+
+function smoothScrollTo(target, options = {}) {
+  if (lenis) {
+    lenis.scrollTo(target, { offset: -84, duration: 1.15, ...options });
+    return;
+  }
+  if (typeof target === 'number') {
+    window.scrollTo({ top: target, behavior: 'smooth' });
+  } else if (target && typeof target.scrollIntoView === 'function') {
+    target.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+// Nav scroll + back-to-top
+const nav = document.getElementById('nav');
+const toTop = document.getElementById('toTop');
+if (nav || toTop) {
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
+      if (toTop) toTop.classList.toggle('show', window.scrollY > 600);
+    },
+    { passive: true }
+  );
+}
+if (toTop) {
+  toTop.onclick = () => smoothScrollTo(0, { offset: 0 });
+}
+
+// Mobile menu
+const mm = document.getElementById('mobileMenu');
+const ham = document.getElementById('hamburger');
+function setMenu(open) {
+  if (!mm || !ham) return;
+  mm.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+  if (lenis) {
+    if (open) lenis.stop();
+    else lenis.start();
+  }
+  ham.textContent = open ? '✕' : '☰';
+}
+if (ham && mm) {
+  ham.onclick = () => setMenu(!mm.classList.contains('open'));
+  mm.querySelectorAll('a').forEach((a) => (a.onclick = () => setMenu(false)));
+}
+
+// Smooth scroll for in-page anchor links
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  anchor.addEventListener('click', (e) => {
+    const href = anchor.getAttribute('href');
+    if (!href || href === '#') return;
+    const targetEl = document.querySelector(href);
+    if (!targetEl) return;
+    e.preventDefault();
+    smoothScrollTo(targetEl);
+  });
+});
+
+// Toast
+const toast = document.getElementById('toast');
+let toastT;
+function showToast(msg) {
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => toast.classList.remove('show'), 3600);
+}
+
+// Home Search bar
+const searchForm = document.getElementById('searchForm');
+if (searchForm) {
+  searchForm.onsubmit = (e) => {
+    e.preventDefault();
+    const d = document.getElementById('sDest')?.value || 'Sri Lanka';
+    const p = document.getElementById('sPax')?.value || '2 Adults';
+    showToast(`🔍 Searching tours for ${d} · ${p} — our team will email you options!`);
+    const pkgSection = document.getElementById('packages');
+    if (pkgSection) {
+      smoothScrollTo(pkgSection);
+    } else {
+      window.location.href = `/packages.html?dest=${encodeURIComponent(d)}`;
+    }
+  };
+}
+
+// Package filter (Packages section / Packages page)
+const filterBtns = document.querySelectorAll('.filter-btn');
+const cards = document.querySelectorAll('.pkg-card');
+function setFilter(f) {
+  filterBtns.forEach((b) => b.classList.toggle('active', b.dataset.f === f));
+  cards.forEach((c) => c.classList.toggle('hide', f !== 'all' && c.dataset.cat !== f));
+  if (window.gsap) {
+    const visibleCards = Array.from(cards).filter((c) => !c.classList.contains('hide'));
+    if (visibleCards.length) {
+      window.gsap.set(visibleCards, { transition: 'none' });
+      window.gsap.fromTo(
+        visibleCards,
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.45,
+          stagger: 0.05,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity,transition',
+        }
+      );
+    }
+  }
+  if (lenis) lenis.resize();
+  if (window.ScrollTrigger) {
+    window.ScrollTrigger.refresh();
+  }
+}
+if (filterBtns.length && cards.length) {
+  filterBtns.forEach((b) => (b.onclick = () => setFilter(b.dataset.f)));
+  document.querySelectorAll('.cross-link[data-filter]').forEach((a) => {
+    a.onclick = () => setFilter(a.dataset.filter);
+  });
+  const params = new URLSearchParams(window.location.search);
+  const initialFilter = params.get('filter');
+  if (initialFilter) setFilter(initialFilter);
+}
+
+// Gallery category filter (on gallery.html)
+const galleryFilterBtns = document.querySelectorAll('[data-gf]');
+const galleryItems = document.querySelectorAll('.g-item[data-gcat]');
+if (galleryFilterBtns.length && galleryItems.length) {
+  galleryFilterBtns.forEach((btn) => {
+    btn.onclick = () => {
+      const val = btn.dataset.gf;
+      galleryFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      galleryItems.forEach((item) => {
+        item.classList.toggle('hide', val !== 'all' && item.dataset.gcat !== val);
+      });
+      if (window.gsap) {
+        const visibleItems = Array.from(galleryItems).filter((el) => !el.classList.contains('hide'));
+        if (visibleItems.length) {
+          window.gsap.set(visibleItems, { transition: 'none' });
+          window.gsap.fromTo(
+            visibleItems,
+            { opacity: 0, y: 18 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: 0.04,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity,transition',
+            }
+          );
+        }
+      }
+      if (lenis) lenis.resize();
+      if (window.ScrollTrigger) {
+        window.ScrollTrigger.refresh();
+      }
+    };
+  });
+}
+
+// Book buttons on cards -> toast + smooth scroll or redirect to contact
+document.querySelectorAll('.book-btn[data-name]').forEach((b) => {
+  b.onclick = () => {
+    const tourName = b.dataset.name;
+    showToast(`✅ "${tourName}" added! Our travel designer will contact you shortly.`);
+    const contactForm = document.getElementById('inquiryForm');
+    if (contactForm) {
+      const tourSelect = document.getElementById('iTour');
+      if (tourSelect) tourSelect.value = tourName;
+      smoothScrollTo(contactForm);
+    } else {
+      setTimeout(() => {
+        window.location.href = `/contact.html?tour=${encodeURIComponent(tourName)}`;
+      }, 700);
+    }
+  };
+});
+
+// Gallery lightbox
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+const lbCap = document.getElementById('lbCap');
+const lbClose = document.getElementById('lbClose');
+function closeLightbox() {
+  if (!lb) return;
+  lb.classList.remove('open');
+  if (lenis) lenis.start();
+}
+if (lb && lbImg && lbCap) {
+  document.querySelectorAll('.g-item').forEach((g) => {
+    g.onclick = () => {
+      const img = g.querySelector('img');
+      if (!img || !img.src) return;
+      lbImg.src = img.src.replace('w=700', 'w=1400');
+      lbCap.textContent = g.querySelector('figcaption')?.textContent || '';
+      lb.classList.add('open');
+      if (lenis) lenis.stop();
+      if (window.gsap) {
+        window.gsap.fromTo(lbImg, { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'power2.out' });
+      }
+    };
+  });
+  if (lbClose) lbClose.onclick = closeLightbox;
+  lb.onclick = (e) => {
+    if (e.target === lb) closeLightbox();
+  };
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+}
+
+// Testimonials carousel
+const testiTextEl = document.getElementById('testiText');
+if (testiTextEl) {
+  const testis = [
+    {
+      t: '"Green Pearl planned our honeymoon perfectly — private driver, stunning villa, and a whale-watching morning we\'ll never forget. Flawless from start to finish!"',
+      n: 'Sarah Mitchell',
+      m: 'UK · Honeymoon Tour',
+      a: 'SM',
+    },
+    {
+      t: '"The Cultural Triangle tour was incredible. Our guide brought 2,000 years of history to life at Sigiriya. Best organised trip we\'ve ever taken."',
+      n: 'Kenji Tanaka',
+      m: 'Japan · Cultural Tour',
+      a: 'KT',
+    },
+    {
+      t: '"Saw a leopard on our first Yala safari! The tented camp, the food, the team — everything was thoughtful and genuinely eco-friendly."',
+      n: 'Emma & Liam Carter',
+      m: 'Australia · Safari Tour',
+      a: 'EC',
+    },
+    {
+      t: '"From Ella\'s train ride to Galle Fort, every day felt hand-crafted. Green Pearl is now our go-to for Sri Lanka."',
+      n: 'Priya Sharma',
+      m: 'India · Grand Round Tour',
+      a: 'PS',
+    },
+  ];
+  let ti = 0;
+  function showTesti(i) {
+    ti = (i + testis.length) % testis.length;
+    const x = testis[ti];
+    testiTextEl.textContent = x.t;
+    document.getElementById('testiName').textContent = x.n;
+    document.getElementById('testiMeta').textContent = x.m;
+    document.getElementById('testiAvatar').textContent = x.a;
+    if (window.gsap) {
+      const person = document.querySelector('.testi-person');
+      window.gsap.fromTo(
+        [testiTextEl, person].filter(Boolean),
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', clearProps: 'transform,opacity' }
+      );
+    }
+  }
+  const tNext = document.getElementById('tNext');
+  const tPrev = document.getElementById('tPrev');
+  if (tNext) tNext.onclick = () => showTesti(ti + 1);
+  if (tPrev) tPrev.onclick = () => showTesti(ti - 1);
+  setInterval(() => showTesti(ti + 1), 6000);
+}
+
+// Newsletter
+const newsForm = document.getElementById('newsForm');
+if (newsForm) {
+  newsForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const emailInput = document.getElementById('newsEmail');
+    const email = emailInput?.value?.trim() || '';
+    try {
+      await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+    } catch {
+      // fallback toast below
+    }
+    showToast(`💚 Welcome aboard! Travel deals will be sent to ${email}`);
+    e.target.reset();
+  };
+}
+
+// Inquiry Form (on contact.html or tour pages)
+const inquiryForm = document.getElementById('inquiryForm');
+if (inquiryForm) {
+  const params = new URLSearchParams(window.location.search);
+  const preTour = params.get('tour');
+  const tourSelect = document.getElementById('iTour');
+  if (preTour && tourSelect) {
+    const opt = Array.from(tourSelect.options).find(
+      (o) => o.value.toLowerCase() === preTour.toLowerCase() || o.text.toLowerCase().includes(preTour.toLowerCase())
+    );
+    if (opt) tourSelect.value = opt.value;
+  }
+
+  inquiryForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const formData = new FormData(inquiryForm);
+    const payload = Object.fromEntries(formData.entries());
+    const submitBtn = inquiryForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const resp = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Could not send inquiry.');
+      showToast(`✅ ${data.message}`);
+      inquiryForm.reset();
+    } catch (err) {
+      showToast(`⚠️ ${err.message}`);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  };
+}
+
+// Initialize Lenis Smooth Scrolling synced with GSAP + ScrollTrigger
+function initSmoothScroll() {
+  if (!window.Lenis) return;
+
+  lenis = new window.Lenis({
+    lerp: 0.085,
+    smoothWheel: true,
+    wheelMultiplier: 1,
+    touchMultiplier: 1.4,
+    respectReducedMotion: false,
+  });
+  window.lenisInstance = lenis;
+
+  if (window.ScrollTrigger) {
+    lenis.on('scroll', window.ScrollTrigger.update);
+  }
+
+  if (window.gsap) {
+    window.gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    window.gsap.ticker.lagSmoothing(0);
+  } else {
+    const raf = (time) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+  }
+}
+
+// GSAP + ScrollTrigger Animations (with non-GSAP fallback)
+function initAnimations() {
+  const gsap = window.gsap;
+  const ScrollTrigger = window.ScrollTrigger;
+
+  if (!gsap || !ScrollTrigger) {
+    initFallbackAnimations();
+    return;
+  }
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('gsap-ready');
+  gsap.registerPlugin(ScrollTrigger);
+
+  const animatedEls = new WeakSet();
+
+  // 1. Hero image smooth load, Ken Burns zoom & scroll parallax (isolated from overlay)
+  const heroSection = document.querySelector('header.hero, header.page-hero');
+  const heroBg = heroSection?.querySelector('.hero-bg');
+  const heroImg = heroBg?.querySelector('img');
+  if (heroImg && !heroImg.hasAttribute('hidden') && heroImg.getAttribute('src')) {
+    if (!heroImg.complete || heroImg.naturalWidth === 0) {
+      gsap.set(heroImg, { opacity: 0 });
+      const revealHeroImg = () => {
+        gsap.to(heroImg, { opacity: 1, duration: 0.5, ease: 'power2.out' });
+      };
+      heroImg.addEventListener('load', revealHeroImg, { once: true });
+      heroImg.addEventListener('error', revealHeroImg, { once: true });
+    }
+
+    if (!prefersReduced) {
+      gsap.fromTo(
+        heroImg,
+        { scale: 1.02 },
+        {
+          scale: 1.09,
+          duration: 12,
+          ease: 'sine.inOut',
+          repeat: -1,
+          yoyo: true,
+          force3D: true,
+        }
+      );
+
+      if (heroBg) {
+        gsap.fromTo(
+          heroBg,
+          { yPercent: 0 },
+          {
+            yPercent: 12,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroSection,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
+      }
+    }
+  }
+
+  // 2. Hero text & search bar entrance stagger after first paint frame
+  const heroItems = Array.from(
+    document.querySelectorAll(
+      '.hero-badge, .breadcrumb, .hero h1, .page-hero h1, .hero p.lead, .page-hero p.lead, .hero-actions, .page-pills, .hero-stats > div'
+    )
+  );
+  if (heroItems.length) {
+    heroItems.forEach((el) => animatedEls.add(el));
+    gsap.set(heroItems, { opacity: 0, y: prefersReduced ? 0 : 30, transition: 'none' });
+    requestAnimationFrame(() => {
+      gsap.to(heroItems, {
+        y: 0,
+        opacity: 1,
+        duration: prefersReduced ? 0.3 : 0.85,
+        stagger: 0.1,
+        delay: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,transition',
+      });
+    });
+  }
+
+  const searchBar = document.getElementById('searchForm');
+  if (searchBar) {
+    animatedEls.add(searchBar);
+    gsap.set(searchBar, { opacity: 0, y: prefersReduced ? 0 : 30, transition: 'none' });
+    requestAnimationFrame(() => {
+      gsap.to(searchBar, {
+        y: 0,
+        opacity: 1,
+        duration: prefersReduced ? 0.3 : 0.85,
+        delay: 0.35,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,transition',
+      });
+    });
+  }
+
+  // 3. Animated counters
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = Number(el.dataset.count) || 0;
+    const counterState = { val: 0 };
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 95%',
+      once: true,
+      onEnter: () => {
+        gsap.to(counterState, {
+          val: target,
+          duration: prefersReduced ? 0.3 : 1.5,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = Math.round(counterState.val).toLocaleString();
+          },
+          onComplete: () => {
+            el.textContent = target.toLocaleString();
+          },
+        });
+      },
+    });
+  });
+
+  // 4. Staggered card grids (disable CSS transition during GSAP tween to prevent fighting)
+  const gridSelectors = [
+    { container: '.cross-grid', item: '.cross-card' },
+    { container: '.dest-grid', item: '.dest-card' },
+    { container: '.pkg-grid', item: '.pkg-card:not(.hide)' },
+    { container: '.why-list', item: '.why-item' },
+    { container: '.day-list', item: '.day-item' },
+    { container: '.info-cards', item: '.info-card' },
+    { container: '.cross-strip', item: 'div' },
+  ];
+
+  gridSelectors.forEach(({ container, item }) => {
+    document.querySelectorAll(container).forEach((grid) => {
+      animatedEls.add(grid);
+      const items = Array.from(grid.querySelectorAll(item));
+      if (!items.length) return;
+      items.forEach((el) => animatedEls.add(el));
+
+      gsap.set(items, { opacity: 0, y: prefersReduced ? 0 : 34, transition: 'none' });
+      ScrollTrigger.create({
+        trigger: grid,
+        start: 'top 90%',
+        once: true,
+        onEnter: () => {
+          gsap.to(items, {
+            y: 0,
+            opacity: 1,
+            duration: prefersReduced ? 0.3 : 0.72,
+            stagger: 0.08,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity,transition',
+          });
+        },
+      });
+    });
+  });
+
+  // Batch masonry gallery items row-by-row on scroll
+  const galleryEls = Array.from(document.querySelectorAll('.gallery-grid .g-item:not(.hide)'));
+  if (galleryEls.length) {
+    galleryEls.forEach((el) => animatedEls.add(el));
+    gsap.set(galleryEls, { opacity: 0, y: prefersReduced ? 0 : 28, transition: 'none' });
+    ScrollTrigger.batch(galleryEls, {
+      start: 'top 92%',
+      once: true,
+      onEnter: (batch) =>
+        gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          duration: prefersReduced ? 0.3 : 0.65,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,transition',
+        }),
+    });
+  }
+
+  // 5. Remaining .reveal blocks, .card-box, and .legal-card
+  document.querySelectorAll('.reveal, .card-box, .legal-card').forEach((el) => {
+    if (animatedEls.has(el)) return;
+    animatedEls.add(el);
+    gsap.set(el, { opacity: 0, y: prefersReduced ? 0 : 28, transition: 'none' });
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 90%',
+      once: true,
+      onEnter: () => {
+        gsap.to(el, {
+          y: 0,
+          opacity: 1,
+          duration: prefersReduced ? 0.3 : 0.75,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,transition',
+        });
+      },
+    });
+  });
+
+  // Refresh Lenis dimensions & ScrollTrigger positions once fonts & lazy images finish sizing
+  window.addEventListener('load', () => {
+    if (lenis) lenis.resize();
+    ScrollTrigger.refresh();
+  });
+  let refreshTimer;
+  document.addEventListener(
+    'load',
+    (e) => {
+      if (e.target && e.target.tagName === 'IMG') {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          if (lenis) lenis.resize();
+          ScrollTrigger.refresh();
+        }, 150);
+      }
+    },
+    true
+  );
+}
+
+function initFallbackAnimations() {
+  const counters = document.querySelectorAll('[data-count]');
+  if (counters.length) {
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((en) => {
+          if (!en.isIntersecting) return;
+          const el = en.target;
+          const target = +el.dataset.count;
+          let cur = 0;
+          const step = target / 60;
+          const tick = () => {
+            cur += step;
+            if (cur >= target) {
+              el.textContent = target.toLocaleString();
+            } else {
+              el.textContent = Math.floor(cur).toLocaleString();
+              requestAnimationFrame(tick);
+            }
+          };
+          tick();
+          io.unobserve(el);
+        }),
+      { threshold: 0.5 }
+    );
+    counters.forEach((c) => io.observe(c));
+  }
+
+  const revealEls = document.querySelectorAll('.reveal');
+  if (revealEls.length) {
+    const rio = new IntersectionObserver(
+      (es) =>
+        es.forEach((en) => {
+          if (en.isIntersecting) en.target.classList.add('visible');
+        }),
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => rio.observe(el));
+  }
+}
+
+initSmoothScroll();
+initAnimations();

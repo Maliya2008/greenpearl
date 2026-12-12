@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Pearl — Sri Lanka Travel Agency | Tours, Packages & Holidays</title>
+<meta name="description" content="Green Pearl is a modern Sri Lanka travel agency. Explore beaches, culture, wildlife and hill country with curated tour packages, bright destinations and expert local guides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0B7A55; --green-2:#059669; --deep:#063B2E; --deep-2:#042A20;
+  --lime:#84CC16; --sun:#F59E0B; --sea:#06B6D4; --ink:#10231C; --muted:#5B6B64;
+  --bg:#F6FBF6; --card:#FFFFFF; --line:#E3EEE6; --radius:22px;
+  --shadow:0 20px 50px rgba(6,59,46,.12); --shadow-sm:0 8px 24px rgba(6,59,46,.10);
+  --shadow-lg:0 24px 60px rgba(6,59,46,.16);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+section[id],header[id],footer[id]{scroll-margin-top:84px}
+body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#A7F3D0;color:var(--deep)}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+ul{list-style:none}
+button{font-family:inherit;cursor:pointer;border:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(5,150,105,.45);outline-offset:2px}
+.container{width:min(1200px,92%);margin:0 auto}
+h1,h2,h3,h4{font-family:'Sora',sans-serif;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+p{text-wrap:pretty}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);background:#E6F4EC;border:1px solid #CDE8D8;padding:7px 14px;border-radius:999px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green-2);box-shadow:0 0 0 4px #CDE8D8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 28px;border-radius:999px;font-weight:700;font-size:.95rem;transition:transform .25s var(--ease),box-shadow .25s,background .25s;white-space:nowrap}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 12px 28px rgba(11,122,85,.35)}
+.btn-primary:hover{background:var(--deep);transform:translateY(-2px);box-shadow:0 16px 34px rgba(6,59,46,.28)}
+.btn-primary:active{transform:translateY(0)}
+.btn-white{background:#fff;color:var(--deep)}
+.btn-white:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn-outline{border:2px solid rgba(255,255,255,.7);color:#fff;background:rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.btn-outline:hover{background:#fff;color:var(--deep)}
+.section{padding:clamp(64px,9vw,96px) 0}
+.section-head{max-width:720px;margin-bottom:clamp(32px,5vw,48px)}
+.section-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.section-head h2{font-size:clamp(2rem,4vw,3rem);margin:18px 0 14px}
+.section-head h2 em{font-style:italic;color:var(--green)}
+.section-head p{color:var(--muted);font-size:1.05rem}
+
+/* ---------- NAV ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:.3s;padding:18px 0}
+nav.scrolled{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(6,59,46,.10);padding:10px 0}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:11px;font-family:'Sora';font-weight:800;font-size:1.35rem;color:#fff}
+nav.scrolled .logo{color:var(--deep)}
+.logo-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--green-2),var(--lime));display:grid;place-items:center;color:#fff;font-size:1.3rem;box-shadow:0 8px 20px rgba(5,150,105,.4)}
+.logo small{display:block;font-size:.62rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;opacity:.75;font-family:'Inter'}
+.nav-links{display:flex;gap:30px;font-weight:600;font-size:.92rem;color:#fff}
+nav.scrolled .nav-links{color:var(--ink)}
+.nav-links a{opacity:.92;position:relative;padding:4px 0}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--sun);transition:.25s;border-radius:2px}
+.nav-links a:hover::after{width:100%}
+.nav-cta{display:flex;align-items:center;gap:12px}
+.nav-phone{color:#fff;font-weight:700;font-size:.9rem}
+nav.scrolled .nav-phone{color:var(--deep)}
+.nav-cta .btn{padding:11px 22px}
+.hamburger{display:none;background:rgba(255,255,255,.15);color:#fff;width:44px;height:44px;border-radius:12px;font-size:1.3rem}
+nav.scrolled .hamburger{background:var(--green);color:#fff}
+.mobile-menu{display:none;position:fixed;inset:0;z-index:99;background:var(--deep);padding:110px 8% 40px;flex-direction:column;gap:8px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:#fff;font-family:'Sora';font-size:1.6rem;font-weight:700;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100vh;position:relative;display:flex;align-items:center;color:#fff;padding:150px 0 190px;overflow:hidden}
+.hero-bg{position:absolute;inset:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover;animation:heroZoom 18s ease-in-out infinite alternate}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,42,32,.55) 0%,rgba(4,42,32,.25) 45%,rgba(4,42,32,.72) 100%),linear-gradient(90deg,rgba(4,42,32,.55),transparent 65%)}
+.hero-content{position:relative;z-index:2;width:min(1200px,92%);margin:0 auto}
+.hero-badge{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);padding:8px 16px;border-radius:999px;font-size:.82rem;font-weight:600}
+.hero h1{font-size:clamp(2.8rem,7vw,5.2rem);font-weight:800;margin:22px 0 18px;max-width:820px}
+.hero h1 em{font-style:italic;color:#A7F3D0}
+.hero h1 .sun{color:#FCD34D}
+.hero p.lead{font-size:clamp(1rem,2vw,1.2rem);max-width:620px;opacity:.94}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap;margin-top:44px}
+.hero-stats div strong{font-family:'Sora';font-size:1.7rem;display:block}
+.hero-stats div span{font-size:.85rem;opacity:.85}
+.hero-stats div{border-left:3px solid var(--sun);padding-left:14px}
+.scroll-hint{position:absolute;bottom:120px;right:4%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.scroll-hint::after{content:"";width:1px;height:52px;background:linear-gradient(#fff,transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* search bar */
+.search-bar{position:relative;z-index:5;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:14px;display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;margin-top:-78px;color:var(--ink)}
+.search-bar label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 4px 6px}
+.search-bar select,.search-bar input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-family:inherit;font-size:.95rem;background:#F9FCF9;color:var(--ink);outline:none}
+.search-bar select:focus,.search-bar input:focus{border-color:var(--green-2)}
+.search-bar .btn{height:100%;justify-content:center}
+
+/* ---------- CROSS SECTION (3 subsections) ---------- */
+.cross-section{background:linear-gradient(180deg,#fff 0%,#EFF7F0 100%);padding:84px 0 30px}
+.cross-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.cross-head h2{font-size:clamp(1.8rem,3.5vw,2.6rem);margin-top:14px}
+.cross-head h2 em{color:var(--green);font-style:italic}
+.cross-head p{color:var(--muted);max-width:420px}
+.cross-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+.cross-card{position:relative;min-height:440px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden}
+.cross-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.cross-card:hover img{transform:scale(1.09)}
+.cross-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(4,42,32,.88) 100%)}
+.cross-card:nth-child(2){background:var(--deep)}
+.cross-body{position:relative;z-index:2;padding:28px}
+.cross-num{font-family:'Sora';font-weight:800;font-size:.85rem;letter-spacing:.18em;color:#FCD34D}
+.cross-body h3{font-size:1.55rem;margin:8px 0 8px}
+.cross-body p{font-size:.93rem;opacity:.92;margin-bottom:16px}
+.cross-link{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;color:#A7F3D0}
+.cross-link:hover{gap:14px}
+.cross-link{transition:.25s}
+.cross-tag{position:absolute;top:20px;left:20px;z-index:2;background:rgba(255,255,255,.92);color:var(--deep);font-size:.75rem;font-weight:700;padding:7px 13px;border-radius:999px}
+.cross-card:nth-child(2) .cross-tag{background:var(--sun);color:#422006}
+.cross-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.cross-strip div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:12px;align-items:center;font-size:.9rem;font-weight:600}
+.cross-strip span{font-size:1.4rem}
+
+/* ---------- DESTINATIONS (second section) ---------- */
+.dest-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.dest-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .3s var(--ease),box-shadow .3s}
+.dest-card:hover{transform:translateY(-8px);box-shadow:var(--shadow)}
+.dest-card .img-wrap{height:210px;overflow:hidden;position:relative}
+.dest-card img{width:100%;height:100%;object-fit:cover;transition:.6s}
+.dest-card:hover img{transform:scale(1.08)}
+.dest-price{position:absolute;top:14px;right:14px;background:#fff;color:var(--deep);font-weight:800;font-size:.82rem;padding:7px 12px;border-radius:999px;box-shadow:var(--shadow-sm)}
+.dest-body{padding:20px}
+.dest-body h3{font-size:1.12rem;margin-bottom:4px}
+.dest-body p{color:var(--muted);font-size:.88rem}
+.dest-meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:.85rem;font-weight:600}
+.dest-meta .stars{color:var(--sun)}
+.dest-meta a{color:var(--green)}
+
+/* why us */
+.why{background:var(--deep);color:#fff;border-radius:32px;padding:56px;display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;position:relative;overflow:hidden}
+.why::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(132,204,22,.35),transparent 65%);top:-160px;right:-120px}
+.why h2{font-size:clamp(1.9rem,3.5vw,2.7rem);margin:16px 0 14px}
+.why h2 em{color:#A7F3D0;font-style:italic}
+.why p{opacity:.9}
+.why-list{display:grid;gap:16px;position:relative;z-index:1}
+.why-item{display:flex;gap:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+.why-item .ico{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:linear-gradient(135deg,var(--green-2),var(--lime));display:grid;place-items:center;font-size:1.3rem}
+.why-item h4{font-size:1rem;margin-bottom:3px}
+.why-item p{font-size:.88rem;opacity:.85}
+
+/* ---------- PACKAGES ---------- */
+.packages{background:#fff}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px}
+.filter-btn{padding:11px 22px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:.9rem;color:var(--muted);transition:.25s}
+.filter-btn.active,.filter-btn:hover{background:var(--green);border-color:var(--green);color:#fff}
+.pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pkg-card{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s;display:flex;flex-direction:column}
+.pkg-card:hover{transform:translateY(-8px);box-shadow:var(--shadow)}
+.pkg-card.hide{display:none}
+.pkg-img{height:230px;position:relative;overflow:hidden}
+.pkg-img img{width:100%;height:100%;object-fit:cover;transition:.6s}
+.pkg-card:hover .pkg-img img{transform:scale(1.08)}
+.pkg-badge{position:absolute;top:14px;left:14px;background:var(--sun);color:#422006;font-size:.75rem;font-weight:800;padding:7px 12px;border-radius:999px}
+.pkg-days{position:absolute;bottom:14px;left:14px;background:rgba(4,42,32,.85);color:#fff;font-size:.8rem;font-weight:700;padding:7px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.pkg-body{padding:24px;display:flex;flex-direction:column;flex:1}
+.pkg-body h3{font-size:1.25rem;margin-bottom:6px}
+.pkg-body>p{color:var(--muted);font-size:.92rem;flex:1}
+.pkg-feats{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.pkg-feats span{font-size:.76rem;font-weight:600;background:#E6F4EC;color:var(--deep);padding:6px 11px;border-radius:999px}
+.pkg-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.pkg-price strong{font-family:'Sora';font-size:1.45rem;color:var(--green)}
+.pkg-price small{display:block;color:var(--muted);font-size:.78rem}
+.pkg-foot .btn{padding:11px 20px;font-size:.88rem}
+
+/* ---------- GALLERY ---------- */
+.gallery-grid{columns:4;column-gap:16px}
+.g-item{break-inside:avoid;margin-bottom:16px;border-radius:20px;overflow:hidden;position:relative;cursor:zoom-in}
+.g-item img{width:100%;transition:.6s}
+.g-item:hover img{transform:scale(1.06)}
+.g-item figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 16px 14px;background:linear-gradient(transparent,rgba(4,42,32,.85));color:#fff;font-weight:700;font-size:.92rem;opacity:0;transition:.3s}
+.g-item:hover figcaption{opacity:1}
+
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:200;background:rgba(4,42,32,.92);display:none;place-items:center;padding:24px}
+.lightbox.open{display:grid}
+.lightbox img{max-width:min(920px,94vw);max-height:82vh;border-radius:20px;box-shadow:var(--shadow)}
+.lightbox .lb-close{position:absolute;top:22px;right:26px;background:#fff;color:var(--deep);width:46px;height:46px;border-radius:50%;font-size:1.3rem;font-weight:700}
+.lightbox .lb-cap{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#fff;font-weight:700;background:rgba(0,0,0,.4);padding:10px 20px;border-radius:999px;backdrop-filter:blur(6px)}
+
+/* testimonials */
+.testi-wrap{background:linear-gradient(135deg,#E6F4EC,#FEF3C7);border-radius:32px;padding:56px}
+.testi-card{max-width:760px;margin:0 auto;text-align:center}
+.testi-card .stars{color:var(--sun);font-size:1.3rem;letter-spacing:4px}
+.testi-card blockquote{font-family:'Sora';font-size:clamp(1.25rem,2.5vw,1.7rem);font-weight:600;line-height:1.45;margin:20px 0}
+.testi-person{display:flex;align-items:center;justify-content:center;gap:14px}
+.avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--green-2),var(--sea));color:#fff;display:grid;place-items:center;font-family:'Sora';font-weight:800;font-size:1.1rem}
+.testi-person strong{display:block;text-align:left}
+.testi-person span{color:var(--muted);font-size:.88rem;display:block;text-align:left}
+.testi-nav{display:flex;justify-content:center;gap:10px;margin-top:28px}
+.testi-nav button{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);font-size:1.1rem;color:var(--deep)}
+.testi-nav button:hover{background:var(--green);color:#fff}
+
+/* CTA */
+.cta-banner{background:linear-gradient(120deg,var(--green) 0%,var(--deep) 60%),url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80') center/cover;border-radius:32px;padding:64px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.cta-banner h2{font-size:clamp(1.9rem,4vw,2.9rem);margin-bottom:12px}
+.cta-banner p{opacity:.92;max-width:560px;margin:0 auto 28px}
+.cta-banner .btn{margin:4px}
+
+/* ---------- FOOTER ---------- */
+footer{background:var(--deep-2);color:#D9EDE2;padding:80px 0 0}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:44px;padding-bottom:56px}
+footer h4{color:#fff;font-size:1.05rem;margin-bottom:18px}
+footer a{display:block;padding:5px 0;font-size:.93rem;opacity:.85}
+footer a:hover{opacity:1;color:#A7F3D0}
+.footer-about p{font-size:.93rem;opacity:.85;margin:16px 0 20px}
+.socials{display:flex;gap:10px}
+.socials a{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:1.05rem;padding:0;opacity:1}
+.socials a:hover{background:var(--green-2);transform:translateY(-3px)}
+.newsletter{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:5px;margin-top:8px}
+.newsletter input{flex:1;background:transparent;border:none;outline:none;color:#fff;padding:10px 12px;font-family:inherit;min-width:0}
+.newsletter input::placeholder{color:rgba(255,255,255,.55)}
+.newsletter button{background:var(--sun);color:#422006;font-weight:800;padding:11px 18px;border-radius:10px}
+.contact-line{display:flex;gap:12px;margin-bottom:14px;font-size:.93rem;opacity:.9}
+.contact-line span{font-size:1.1rem}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.85rem;opacity:.8}
+
+/* toast + misc */
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--deep);color:#fff;padding:15px 26px;border-radius:999px;font-weight:600;box-shadow:var(--shadow);z-index:300;transition:.4s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.to-top{position:fixed;bottom:24px;right:24px;width:50px;height:50px;border-radius:50%;background:var(--green);color:#fff;font-size:1.2rem;box-shadow:var(--shadow);z-index:90;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+.reveal{opacity:0;transform:translateY(28px);transition:.7s cubic-bezier(.2,.8,.2,1)}
+.reveal.visible{opacity:1;transform:none}
+
+/* ---------- RESPONSIVE — fully responsive, clean modern ---------- */
+@media(max-width:1100px){
+  .dest-grid{grid-template-columns:repeat(3,1fr)}
+  .gallery-grid{columns:3}
+  .footer-grid{grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:32px}
+  .why{padding:48px 40px}
+}
+@media(max-width:992px){
+  .nav-links{display:none}
+  .hamburger{display:grid;place-items:center}
+  .dest-grid{grid-template-columns:repeat(2,1fr)}
+  .pkg-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .why{grid-template-columns:1fr;padding:44px 32px;gap:32px}
+  .search-bar{grid-template-columns:1fr 1fr}
+  .search-bar .btn{grid-column:1/-1}
+  .cross-card{min-height:380px}
+  .cross-body{padding:24px}
+  .cross-body h3{font-size:1.35rem}
+}
+@media(max-width:768px){
+  .nav-phone{display:none}
+  .nav-cta .btn{display:none}
+  .logo{font-size:1.15rem}
+  .logo-mark{width:40px;height:40px;border-radius:12px}
+  .hero{min-height:100svh;padding:120px 0 140px}
+  .hero h1{font-size:clamp(2.3rem,9vw,3.2rem)}
+  .hero-badge{font-size:.76rem;padding:7px 12px}
+  .hero-actions .btn{flex:1 1 100%;justify-content:center}
+  .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-top:32px}
+  .hero-stats div strong{font-size:1.35rem}
+  .search-bar{grid-template-columns:1fr;margin-top:-64px;padding:16px}
+  .cross-grid{grid-template-columns:1fr}
+  .cross-card{min-height:300px}
+  .cross-strip{grid-template-columns:1fr}
+  .pkg-grid{grid-template-columns:1fr}
+  .gallery-grid{columns:2;column-gap:12px}
+  .g-item{margin-bottom:12px;border-radius:16px}
+  .scroll-hint{display:none}
+  .testi-wrap{padding:40px 22px;border-radius:24px}
+  .cta-banner{padding:44px 22px;border-radius:24px}
+  .why{border-radius:24px}
+  .cross-grid{border-radius:22px}
+  .footer-grid{grid-template-columns:1fr;gap:36px}
+  .footer-bottom{justify-content:center;text-align:center}
+  .mobile-menu a{font-size:1.35rem}
+  .section-head h2{font-size:clamp(1.7rem,6vw,2.2rem)}
+}
+@media(max-width:520px){
+  .container{width:min(1200px,92%)}
+  .dest-grid{grid-template-columns:1fr}
+  .dest-card .img-wrap{height:200px}
+  .gallery-grid{columns:2}
+  .filter-bar{gap:8px}
+  .filter-btn{padding:10px 16px;font-size:.85rem}
+  .pkg-body{padding:20px}
+  .pkg-foot{flex-wrap:wrap;gap:12px}
+  .pkg-foot .btn{width:100%;justify-content:center}
+  .hero-actions{gap:10px}
+  .btn{padding:14px 22px}
+  .cross-head{margin-bottom:24px}
+  .cross-body{padding:20px}
+  .cross-body p{font-size:.88rem}
+  .why{padding:32px 20px}
+  .why-item{padding:16px}
+  .newsletter{flex-direction:column;gap:8px;background:transparent;border:none;padding:0}
+  .newsletter input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:13px 14px}
+  .newsletter button{border-radius:12px;padding:13px}
+  .to-top{width:46px;height:46px;bottom:18px;right:18px}
+  .toast{width:calc(100% - 32px);border-radius:16px}
+}
+@media(max-width:380px){
+  .hero-stats{grid-template-columns:1fr 1fr;gap:14px}
+  .gallery-grid{columns:1}
+  .logo small{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav id="nav">
+  <div class="container nav-inner">
+    <a href="#home" class="logo"><span class="logo-mark">🌿</span><span>Green Pearl<small>Sri Lanka Travel</small></span></a>
+    <div class="nav-links">
+      <a href="#home">Home</a><a href="#explore">Explore</a><a href="#destinations">Destinations</a>
+      <a href="#packages">Packages</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-phone" href="tel:+94112345678">📞 +94 11 234 5678</a>
+      <a href="#packages" class="btn btn-primary">Book Now</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home">Home</a><a href="#explore">Explore</a><a href="#destinations">Destinations</a>
+  <a href="#packages">Packages</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
+</div>
+
+<!-- ============ HERO (full screen) ============ -->
+<header class="hero" id="home">
+  <div class="hero-bg"><img fetchpriority="high" decoding="async" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=80" alt="Bright tropical beach in Sri Lanka"></div>
+  <div class="hero-content">
+    <span class="hero-badge">✨ Rated 4.9 by 12,000+ happy travellers</span>
+    <h1>Discover the <em>Pearl</em> of the <span class="sun">Indian Ocean</span></h1>
+    <p class="lead">From golden beaches and ancient kingdoms to misty tea hills and wild safaris — Green Pearl crafts bright, unforgettable journeys across Sri Lanka.</p>
+    <div class="hero-actions">
+      <a href="#packages" class="btn btn-primary">Explore Packages →</a>
+      <a href="#gallery" class="btn btn-outline">▶ View Gallery</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong><span data-count="15">0</span>+</strong><span>Years of Experience</span></div>
+      <div><strong><span data-count="12000">0</span>+</strong><span>Happy Travellers</span></div>
+      <div><strong><span data-count="250">0</span>+</strong><span>Curated Tours</span></div>
+      <div><strong>4.9★</strong><span>Average Rating</span></div>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</header>
+
+<!-- search bar -->
+<div class="container">
+  <form class="search-bar" id="searchForm">
+    <div><label>Destination</label>
+      <select id="sDest"><option>Anywhere in Sri Lanka</option><option>Colombo</option><option>Kandy</option><option>Galle</option><option>Sigiriya</option><option>Ella</option><option>Yala</option><option>Mirissa</option></select></div>
+    <div><label>Travel Date</label><input type="date" id="sDate"></div>
+    <div><label>Travellers</label>
+      <select id="sPax"><option>2 Adults</option><option>1 Adult</option><option>2 Adults, 1 Child</option><option>Family (4+)</option><option>Group (8+)</option></select></div>
+    <button type="submit" class="btn btn-primary">🔍 Search Tours</button>
+  </form>
+</div>
+
+<!-- ============ CROSS SECTION — 3 subsections ============ -->
+<section class="cross-section" id="explore">
+  <div class="container">
+    <div class="cross-head reveal">
+      <div><span class="eyebrow">Start Your Journey</span><h2>Three ways to fall in <em>love</em> with Sri Lanka</h2></div>
+      <p>Pick your mood — sun, soul or safari. Every Green Pearl route is custom-built by local experts.</p>
+    </div>
+
+    <div class="cross-grid reveal">
+      <!-- Subsection 1 -->
+      <article class="cross-card">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=80" alt="Sri Lanka beaches">
+        <span class="cross-tag">☀️ Sun &amp; Sea</span>
+        <div class="cross-body">
+          <span class="cross-num">01 — COAST</span>
+          <h3>Beaches &amp; Coastline</h3>
+          <p>Surf Mirissa, snorkel Pigeon Island and watch stilt fishermen at golden hour on the south coast.</p>
+          <a class="cross-link" href="#packages" data-filter="beach">Explore beach tours →</a>
+        </div>
+      </article>
+      <!-- Subsection 2 -->
+      <article class="cross-card">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=900&q=80" alt="Sri Lanka culture and temples">
+        <span class="cross-tag">🏛️ Heritage</span>
+        <div class="cross-body">
+          <span class="cross-num">02 — CULTURE</span>
+          <h3>Ancient Kingdoms</h3>
+          <p>Climb Sigiriya Rock Fortress, wander Anuradhapura's ruins and feel 2,000 years of history.</p>
+          <a class="cross-link" href="#packages" data-filter="culture">Explore culture tours →</a>
+        </div>
+      </article>
+      <!-- Subsection 3 -->
+      <article class="cross-card">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=900&q=80" alt="Sri Lanka wildlife elephants">
+        <span class="cross-tag">🦁 Wild</span>
+        <div class="cross-body">
+          <span class="cross-num">03 — WILDLIFE</span>
+          <h3>Safari &amp; Rainforest</h3>
+          <p>Spot leopards in Yala, elephants in Minneriya and rare birds in Sinharaja rainforest.</p>
+          <a class="cross-link" href="#packages" data-filter="wildlife">Explore safari tours →</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="cross-strip reveal">
+      <div><span>🛡️</span> Licensed &amp; insured local guides</div>
+      <div><span>💬</span> 24/7 on-trip support in English</div>
+      <div><span>💚</span> Eco-friendly, community-first travel</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECOND SECTION: DESTINATIONS ============ -->
+<section class="section" id="destinations">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Top Destinations</span>
+      <h2>Bright places, <em>brighter</em> memories</h2>
+      <p>Hand-picked highlights loved by our travellers — from ancient fortresses to surf breaks.</p>
+    </div>
+    <div class="dest-grid">
+      <article class="dest-card reveal"><div class="img-wrap"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=700&q=80" alt="Sigiriya"><span class="dest-price">From $89</span></div><div class="dest-body"><h3>Sigiriya Rock Fortress</h3><p>Cultural Triangle · UNESCO site</p><div class="dest-meta"><span class="stars">★★★★★ 4.9</span><a href="#packages">View →</a></div></div></article>
+      <article class="dest-card reveal"><div class="img-wrap"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=700&q=80" alt="Mirissa beach"><span class="dest-price">From $65</span></div><div class="dest-body"><h3>Mirissa &amp; Weligama</h3><p>South Coast · Whale watching</p><div class="dest-meta"><span class="stars">★★★★★ 4.8</span><a href="#packages">View →</a></div></div></article>
+      <article class="dest-card reveal"><div class="img-wrap"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=80" alt="Ella hill country"><span class="dest-price">From $72</span></div><div class="dest-body"><h3>Ella &amp; Tea Country</h3><p>Hill Country · Scenic train</p><div class="dest-meta"><span class="stars">★★★★★ 4.9</span><a href="#packages">View →</a></div></div></article>
+      <article class="dest-card reveal"><div class="img-wrap"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=700&q=80" alt="Yala safari"><span class="dest-price">From $110</span></div><div class="dest-body"><h3>Yala National Park</h3><p>South · Leopard safari</p><div class="dest-meta"><span class="stars">★★★★★ 4.8</span><a href="#packages">View →</a></div></div></article>
+      <article class="dest-card reveal"><div class="img-wrap"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=700&q=80" alt="Galle fort"><span class="dest-price">From $58</span></div><div class="dest-body"><h3>Galle Fort</h3><p>South Coast · Dutch fort</p><div class="dest-meta"><span class="stars">★★★★★ 4.7</span><a href="#packages">View →</a></div></div></article>
+      <article class="dest-card reveal"><div class="img-wrap"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80" alt="Kandy lake"><span class="dest-price">From $64</span></div><div class="dest-body"><h3>Kandy &amp; Sacred City</h3><p>Central · Temple of the Tooth</p><div class="dest-meta"><span class="stars">★★★★★ 4.8</span><a href="#packages">View →</a></div></div></article>
+      <article class="dest-card reveal"><div class="img-wrap"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=700&q=80" alt="Pigeon Island snorkeling"><span class="dest-price">From $78</span></div><div class="dest-body"><h3>Pigeon Island, Nilaveli</h3><p>East Coast · Snorkeling</p><div class="dest-meta"><span class="stars">★★★★★ 4.7</span><a href="#packages">View →</a></div></div></article>
+      <article class="dest-card reveal"><div class="img-wrap"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=700&q=80" alt="Sinharaja rainforest"><span class="dest-price">From $95</span></div><div class="dest-body"><h3>Sinharaja Rainforest</h3><p>South · UNESCO biosphere</p><div class="dest-meta"><span class="stars">★★★★★ 4.9</span><a href="#packages">View →</a></div></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- why us -->
+<section class="container" style="padding-bottom:96px">
+  <div class="why reveal">
+    <div>
+      <span class="eyebrow" style="background:rgba(255,255,255,.12);color:#A7F3D0;border-color:rgba(255,255,255,.25)">Why Green Pearl</span>
+      <h2>Travel bright. Travel <em>right.</em></h2>
+      <p>We're a Colombo-based team of local travel designers. No tourist traps, no rushed itineraries — just honest routes, hand-picked stays and guides who grew up in the places you'll visit.</p>
+      <a href="#packages" class="btn btn-white" style="margin-top:24px">Plan My Trip →</a>
+    </div>
+    <div class="why-list">
+      <div class="why-item"><span class="ico">🗺️</span><div><h4>Custom itineraries</h4><p>Every trip is built around you — pace, budget and interests.</p></div></div>
+      <div class="why-item"><span class="ico">🏨</span><div><h4>Hand-picked stays</h4><p>Boutique hotels, eco lodges and villas we know personally.</p></div></div>
+      <div class="why-item"><span class="ico">🚐</span><div><h4>Private transport</h4><p>Comfortable AC vehicles with friendly local drivers.</p></div></div>
+      <div class="why-item"><span class="ico">💚</span><div><h4>Responsible travel</h4><p>We support local communities and protect what you came to see.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PACKAGES ============ -->
+<section class="section packages" id="packages">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Tour Packages</span>
+      <h2>Ready-made journeys, <em>ready</em> to go</h2>
+      <p>All packages include accommodation, private transport, guide and breakfast. Fully customisable.</p>
+    </div>
+    <div class="filter-bar reveal" id="filterBar">
+      <button class="filter-btn active" data-f="all">All Tours</button>
+      <button class="filter-btn" data-f="beach">🏖️ Beach</button>
+      <button class="filter-btn" data-f="culture">🏛️ Culture</button>
+      <button class="filter-btn" data-f="wildlife">🦁 Wildlife</button>
+      <button class="filter-btn" data-f="adventure">🥾 Adventure</button>
+    </div>
+    <div class="pkg-grid" id="pkgGrid">
+      <article class="pkg-card reveal" data-cat="culture"><div class="pkg-img"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80" alt="Cultural Triangle"><span class="pkg-badge">Best Seller</span><span class="pkg-days">⏱ 5 Days</span></div><div class="pkg-body"><h3>Cultural Triangle Explorer</h3><p>Sigiriya, Dambulla, Polonnaruwa &amp; Kandy with a private historian guide.</p><div class="pkg-feats"><span>Sigiriya</span><span>Temple of Tooth</span><span>4★ Hotels</span></div><div class="pkg-foot"><div class="pkg-price"><small>From</small><strong>$649</strong><small>per person</small></div><button class="btn btn-primary book-btn" data-name="Cultural Triangle Explorer">Book →</button></div></div></article>
+      <article class="pkg-card reveal" data-cat="beach"><div class="pkg-img"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=80" alt="South Coast Beach Escape"><span class="pkg-badge">Popular</span><span class="pkg-days">⏱ 6 Days</span></div><div class="pkg-body"><h3>South Coast Beach Escape</h3><p>Galle Fort, Mirissa whales, surf lessons and sunset stilt fishermen.</p><div class="pkg-feats"><span>Whale Watching</span><span>Surf Lesson</span><span>Beach Villa</span></div><div class="pkg-foot"><div class="pkg-price"><small>From</small><strong>$589</strong><small>per person</small></div><button class="btn btn-primary book-btn" data-name="South Coast Beach Escape">Book →</button></div></div></article>
+      <article class="pkg-card reveal" data-cat="wildlife"><div class="pkg-img"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80" alt="Yala Safari"><span class="pkg-badge">Wild Pick</span><span class="pkg-days">⏱ 4 Days</span></div><div class="pkg-body"><h3>Yala &amp; Udawalawe Safari</h3><p>Leopard safaris, elephant orphanage and a luxury tented camp.</p><div class="pkg-feats"><span>2 Safaris</span><span>Tented Camp</span><span>Naturalist</span></div><div class="pkg-foot"><div class="pkg-price"><small>From</small><strong>$720</strong><small>per person</small></div><button class="btn btn-primary book-btn" data-name="Yala & Udawalawe Safari">Book →</button></div></div></article>
+      <article class="pkg-card reveal" data-cat="adventure"><div class="pkg-img"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80" alt="Hill Country"><span class="pkg-badge">Scenic</span><span class="pkg-days">⏱ 7 Days</span></div><div class="pkg-body"><h3>Hill Country &amp; Tea Trails</h3><p>Ella Gap train, tea factory tours, Little Adam's Peak and waterfalls.</p><div class="pkg-feats"><span>Scenic Train</span><span>Tea Tasting</span><span>Hiking</span></div><div class="pkg-foot"><div class="pkg-price"><small>From</small><strong>$810</strong><small>per person</small></div><button class="btn btn-primary book-btn" data-name="Hill Country & Tea Trails">Book →</button></div></div></article>
+      <article class="pkg-card reveal" data-cat="beach"><div class="pkg-img"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=80" alt="Honeymoon"><span class="pkg-badge">Romantic</span><span class="pkg-days">⏱ 8 Days</span></div><div class="pkg-body"><h3>Honeymoon in Paradise</h3><p>Private pool villa, couple spa, sunset cruise and candle-lit dinner.</p><div class="pkg-feats"><span>Pool Villa</span><span>Spa</span><span>Sunset Cruise</span></div><div class="pkg-foot"><div class="pkg-price"><small>From</small><strong>$1,290</strong><small>per couple</small></div><button class="btn btn-primary book-btn" data-name="Honeymoon in Paradise">Book →</button></div></div></article>
+      <article class="pkg-card reveal" data-cat="adventure"><div class="pkg-img"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80" alt="Grand Round Tour"><span class="pkg-badge">Grand Tour</span><span class="pkg-days">⏱ 12 Days</span></div><div class="pkg-body"><h3>Grand Round Sri Lanka</h3><p>The full island — culture, coast, hills and wildlife in one epic loop.</p><div class="pkg-feats"><span>All Highlights</span><span>Private Guide</span><span>All Transfers</span></div><div class="pkg-foot"><div class="pkg-price"><small>From</small><strong>$1,450</strong><small>per person</small></div><button class="btn btn-primary book-btn" data-name="Grand Round Sri Lanka">Book →</button></div></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="section" id="gallery">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Photo Gallery</span>
+      <h2>Moments from <em>our</em> travellers</h2>
+      <p>Real snapshots from recent Green Pearl journeys. Click any photo to view it larger.</p>
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80" alt="Beach"><figcaption>🏖️ Bentota Beach</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=700&q=80" alt="Elephant"><figcaption>🐘 Minneriya Elephants</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=700&q=80" alt="Sigiriya"><figcaption>🏰 Sigiriya Fortress</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=700&q=80" alt="Aerial beach"><figcaption>🌊 Mirissa Coast</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=80" alt="Tea hills"><figcaption>🍃 Ella Tea Hills</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=700&q=80" alt="Snorkeling"><figcaption>🤿 Pigeon Island Snorkel</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=700&q=80" alt="Beach sunset"><figcaption>🌅 Weligama Sunset</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=700&q=80" alt="Temple"><figcaption>🛕 Kandy Temple</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=700&q=80" alt="Lake canoe"><figcaption>🛶 Horton Plains Lake</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=700&q=80" alt="Resort pool"><figcaption>🏝️ Luxury Resort Stay</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=700&q=80" alt="Safari"><figcaption>🦁 Yala Safari</figcaption></figure>
+      <figure class="g-item reveal"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80" alt="Mountain lake"><figcaption>🏔️ Knuckles Range</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- testimonials -->
+<section class="container" style="padding-bottom:96px">
+  <div class="testi-wrap reveal">
+    <div class="testi-card">
+      <span class="eyebrow">Traveller Stories</span>
+      <div class="stars">★★★★★</div>
+      <blockquote id="testiText">"Green Pearl planned our honeymoon perfectly — private driver, stunning villa, and a whale-watching morning we'll never forget. Flawless from start to finish!"</blockquote>
+      <div class="testi-person"><span class="avatar" id="testiAvatar">SM</span><div><strong id="testiName">Sarah Mitchell</strong><span id="testiMeta">UK · Honeymoon Tour</span></div></div>
+      <div class="testi-nav"><button id="tPrev" aria-label="Previous">←</button><button id="tNext" aria-label="Next">→</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="container" style="padding-bottom:96px">
+  <div class="cta-banner reveal">
+    <h2>Your Sri Lanka story starts here 🌴</h2>
+    <p>Tell us your dates and dreams — we'll reply within 24 hours with a free, no-obligation itinerary.</p>
+    <a href="#contact" class="btn btn-white">Get Free Itinerary</a>
+    <a href="tel:+94112345678" class="btn btn-outline">📞 Call Us Now</a>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer id="contact">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a href="#home" class="logo"><span class="logo-mark">🌿</span><span>Green Pearl<small>Sri Lanka Travel</small></span></a>
+        <p>A modern Sri Lanka travel agency crafting bright, responsible journeys since 2010. Licensed by the Sri Lanka Tourism Development Authority.</p>
+        <div class="socials">
+          <a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="X">𝕏</a><a href="#" aria-label="YouTube">▶</a><a href="#" aria-label="WhatsApp">💬</a>
+        </div>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="#home">Home</a><a href="#explore">Explore Sri Lanka</a><a href="#destinations">Destinations</a>
+        <a href="#packages">Tour Packages</a><a href="#gallery">Photo Gallery</a><a href="#contact">Contact Us</a>
+      </div>
+      <div>
+        <h4>Popular Tours</h4>
+        <a href="#packages">Cultural Triangle</a><a href="#packages">South Coast Escape</a><a href="#packages">Yala Safari</a>
+        <a href="#packages">Hill Country Trails</a><a href="#packages">Honeymoon Special</a><a href="#packages">Grand Round Tour</a>
+      </div>
+      <div>
+        <h4>Get Travel Deals</h4>
+        <p style="font-size:.93rem;opacity:.85">Seasonal offers and hidden gems, once a month. No spam.</p>
+        <form class="newsletter" id="newsForm"><input type="email" placeholder="Your email address" required id="newsEmail"><button type="submit">Join</button></form>
+        <div style="margin-top:22px">
+          <div class="contact-line"><span>📍</span> 42 Galle Road, Colombo 03, Sri Lanka</div>
+          <div class="contact-line"><span>📞</span> +94 11 234 5678</div>
+          <div class="contact-line"><span>✉️</span> hello@greenpearl.lk</div>
+          <div class="contact-line"><span>🕐</span> Mon–Sat · 8:30 AM – 6:30 PM</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Green Pearl Travels (Pvt) Ltd. All rights reserved.</span>
+      <span>Privacy · Terms · SLTDA Reg. No. TRA/2010/0847</span>
+    </div>
+  </div>
+</footer>
+
+<!-- lightbox -->
+<div class="lightbox" id="lightbox"><button class="lb-close" id="lbClose">✕</button><img loading="lazy" decoding="async" id="lbImg" src="" alt="Gallery photo"><span class="lb-cap" id="lbCap"></span></div>
+<div class="toast" id="toast"></div>
+<button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+
+<script>
+// nav scroll
+const nav=document.getElementById('nav'),toTop=document.getElementById('toTop');
+addEventListener('scroll',()=>{nav.classList.toggle('scrolled',scrollY>40);toTop.classList.toggle('show',scrollY>600)});
+toTop.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+// mobile menu
+const mm=document.getElementById('mobileMenu'),ham=document.getElementById('hamburger');
+function setMenu(open){mm.classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';ham.textContent=open?'✕':'☰'}
+ham.onclick=()=>setMenu(!mm.classList.contains('open'));
+mm.querySelectorAll('a').forEach(a=>a.onclick=()=>setMenu(false));
+
+// toast
+const toast=document.getElementById('toast');let toastT;
+function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),3400)}
+
+// search
+document.getElementById('searchForm').onsubmit=e=>{e.preventDefault();
+  const d=document.getElementById('sDest').value,p=document.getElementById('sPax').value;
+  showToast(`🔍 Searching tours for ${d} · ${p} — our team will email you options!`);
+  document.getElementById('packages').scrollIntoView({behavior:'smooth'})};
+
+// package filter
+const filterBtns=document.querySelectorAll('.filter-btn'),cards=document.querySelectorAll('.pkg-card');
+function setFilter(f){filterBtns.forEach(b=>b.classList.toggle('active',b.dataset.f===f));
+  cards.forEach(c=>c.classList.toggle('hide',f!=='all'&&c.dataset.cat!==f))}
+filterBtns.forEach(b=>b.onclick=()=>setFilter(b.dataset.f));
+document.querySelectorAll('.cross-link').forEach(a=>a.onclick=()=>setFilter(a.dataset.filter));
+
+// book buttons
+document.querySelectorAll('.book-btn').forEach(b=>b.onclick=()=>{
+  showToast(`✅ "${b.dataset.name}" added! Our travel designer will contact you shortly.`);
+  document.getElementById('contact').scrollIntoView({behavior:'smooth'})});
+
+// gallery lightbox
+const lb=document.getElementById('lightbox'),lbImg=document.getElementById('lbImg'),lbCap=document.getElementById('lbCap');
+document.querySelectorAll('.g-item').forEach(g=>g.onclick=()=>{
+  lbImg.src=g.querySelector('img').src.replace('w=700','w=1400');
+  lbCap.textContent=g.querySelector('figcaption').textContent;lb.classList.add('open')});
+document.getElementById('lbClose').onclick=()=>lb.classList.remove('open');
+lb.onclick=e=>{if(e.target===lb)lb.classList.remove('open')};
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open')});
+
+// testimonials
+const testis=[
+ {t:'"Green Pearl planned our honeymoon perfectly — private driver, stunning villa, and a whale-watching morning we\'ll never forget. Flawless from start to finish!"',n:'Sarah Mitchell',m:'UK · Honeymoon Tour',a:'SM'},
+ {t:'"The Cultural Triangle tour was incredible. Our guide brought 2,000 years of history to life at Sigiriya. Best organised trip we\'ve ever taken."',n:'Kenji Tanaka',m:'Japan · Cultural Tour',a:'KT'},
+ {t:'"Saw a leopard on our first Yala safari! The tented camp, the food, the team — everything was thoughtful and genuinely eco-friendly."',n:'Emma & Liam Carter',m:'Australia · Safari Tour',a:'EC'},
+ {t:'"From Ella\'s train ride to Galle Fort, every day felt hand-crafted. Green Pearl is now our go-to for Sri Lanka."',n:'Priya Sharma',m:'India · Grand Round Tour',a:'PS'}];
+let ti=0;
+function showTesti(i){ti=(i+testis.length)%testis.length;const x=testis[ti];
+  document.getElementById('testiText').textContent=x.t;document.getElementById('testiName').textContent=x.n;
+  document.getElementById('testiMeta').textContent=x.m;document.getElementById('testiAvatar').textContent=x.a}
+document.getElementById('tNext').onclick=()=>showTesti(ti+1);
+document.getElementById('tPrev').onclick=()=>showTesti(ti-1);
+setInterval(()=>showTesti(ti+1),6000);
+
+// newsletter
+document.getElementById('newsForm').onsubmit=e=>{e.preventDefault();
+  showToast(`💚 Welcome aboard! Travel deals will be sent to ${document.getElementById('newsEmail').value}`);
+  e.target.reset()};
+
+// counters
+const counters=document.querySelectorAll('[data-count]');
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target,target=+el.dataset.count;let cur=0;const step=target/60;
+  const tick=()=>{cur+=step;if(cur>=target){el.textContent=target.toLocaleString()}else{el.textContent=Math.floor(cur).toLocaleString();requestAnimationFrame(tick)}};tick();io.unobserve(el)}),{threshold:.5});
+counters.forEach(c=>io.observe(c));
+
+// reveal on scroll
+const rio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)en.target.classList.add('visible')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>rio.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Green Pearl Admin — R2 &amp; Firebase Media Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <!-- Firebase Auth Gate -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="brand-badge">GP</span>
+        <div>
+          <h1 class="auth-title">Green Pearl Admin</h1>
+          <p class="auth-sub">Sign in to manage Cloudflare R2 images &amp; site pages</p>
+        </div>
+      </div>
+
+      <div class="auth-alert" id="authAlert" style="display: none;"></div>
+
+      <div id="authControls">
+        <button type="button" class="btn btn-primary" id="googleSignInBtn" style="width: 100%;">
+          Continue with Google
+        </button>
+
+        <div class="auth-divider">or sign in with email</div>
+
+        <form class="auth-form" id="emailAuthForm">
+          <div class="field">
+            <label for="authEmail">Admin Email</label>
+            <input type="email" id="authEmail" required autocomplete="email" placeholder="admin@greenpearl.lk" />
+          </div>
+          <div class="field">
+            <label for="authPassword">Password</label>
+            <input type="password" id="authPassword" required autocomplete="current-password" placeholder="Enter your password" />
+          </div>
+          <button type="submit" class="btn btn-secondary" id="emailSignInBtn" style="width: 100%;">Sign In</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Admin Shell -->
+  <div class="app-shell" id="adminShell" style="display: none;">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Site pages navigation">
+      <div class="sidebar-head">
+        <a href="/admin" class="brand">
+          <span class="brand-badge">GP</span>
+          <span>
+            <span class="brand-title">Green Pearl Admin</span>
+            <span class="brand-sub">R2 &amp; Firestore Studio</span>
+          </span>
+        </a>
+        <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <div class="sidebar-group">
+        <p class="sidebar-label">Cloudflare R2</p>
+        <button type="button" class="nav-item" id="navLibraryBtn">
+          <span class="nav-name">R2 Media Library</span>
+          <span class="nav-count" id="libraryCount">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-group" style="border-top: 1px solid var(--line); flex: 1;">
+        <p class="sidebar-label">Pages</p>
+        <div id="pagesNavList"></div>
+      </div>
+
+      <div class="sidebar-group" style="border-top: 1px solid var(--line);">
+        <div class="user-box">
+          <div class="user-email mono" id="adminEmailLabel"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="signOutBtn">Sign Out</button>
+        </div>
+        <a href="/" class="nav-item" target="_blank" rel="noopener" style="margin-top: 6px;">
+          <span class="nav-name">View Live Site</span>
+          <span class="nav-count">↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb" id="breadcrumb">
+            <span>Pages</span> / <strong>Loading...</strong>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <input type="search" class="search-input" id="searchInput" placeholder="Filter by label or URL..." aria-label="Filter image slots" />
+          <button type="button" class="btn btn-primary" id="topUploadBtn">+ Upload to R2</button>
+          <a href="/" id="livePageLink" target="_blank" rel="noopener" class="btn btn-secondary">Preview Page ↗</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="r2StatusBanner"></div>
+        <div id="mainContent">
+          <div class="empty-state">
+            <h3>Loading site pages and Cloudflare R2 media...</h3>
+            <p>Syncing slot mappings from Firestore and listing R2 assets.</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit / Replace Slot Modal -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="editModalTitle">Edit Image Slot</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="editModalClose">Close</button>
+      </div>
+      <form id="editSlotForm">
+        <div class="modal-body">
+          <div class="preview-box">
+            <img id="editPreviewImg" src="" alt="Selected preview" />
+          </div>
+
+          <div class="field">
+            <label for="editFileInput">Upload New Image to Cloudflare R2</label>
+            <input type="file" id="editFileInput" accept="image/*" style="padding-top: 8px;" />
+          </div>
+
+          <div class="field" id="editLibraryPickerWrap">
+            <label>Or Pick From Cloudflare R2 Library</label>
+            <div class="lib-picker" id="editLibraryPicker"></div>
+          </div>
+
+          <div class="field">
+            <label for="editSrcInput">Image URL</label>
+            <input type="text" id="editSrcInput" required placeholder="https://... or /media/r2/..." />
+          </div>
+
+          <div class="field">
+            <label for="editAltInput">Alt Text (Accessibility &amp; SEO)</label>
+            <input type="text" id="editAltInput" placeholder="Describe what is shown in the image" />
+          </div>
+
+          <div class="field" id="editCaptionField" style="display: none;">
+            <label for="editCaptionInput">Gallery Caption</label>
+            <input type="text" id="editCaptionInput" placeholder="🏖️ Bentota Beach" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-danger" id="editDeleteBtn">Delete From Page</button>
+          <button type="button" class="btn btn-secondary" id="editRestoreBtn">Restore Original</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Gallery Item / Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="uploadModalTitle">Upload Image to Cloudflare R2</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="uploadModalClose">Close</button>
+      </div>
+      <form id="uploadForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="uploadFileInput">Select Image File (JPG, PNG, WebP, GIF, SVG — max 10 MB)</label>
+            <input type="file" id="uploadFileInput" accept="image/*" required style="padding-top: 8px;" />
+          </div>
+
+          <div class="field" id="galleryMetaFields" style="display: none;">
+            <label for="galleryCaptionInput">Gallery Caption</label>
+            <input type="text" id="galleryCaptionInput" placeholder="🌴 Secret Lagoon at Sunrise" />
+          </div>
+
+          <div class="field" id="galleryCategoryField" style="display: none;">
+            <label for="galleryCategorySelect">Gallery Category</label>
+            <select id="galleryCategorySelect">
+              <option value="beach">Beaches</option>
+              <option value="culture">Culture</option>
+              <option value="wildlife">Wildlife</option>
+              <option value="hills">Hill Country</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="uploadCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">Upload to R2</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assign Library Image Modal -->
+  <div class="modal-backdrop" id="assignModal" role="dialog" aria-modal="true" aria-labelledby="assignModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="assignModalTitle">Assign R2 Image to Page &amp; Section</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="assignModalClose">Close</button>
+      </div>
+      <form id="assignForm">
+        <div class="modal-body">
+          <div class="preview-box">
+            <img id="assignPreviewImg" src="" alt="Selected asset" />
+          </div>
+          <div class="field">
+            <label for="assignPageSelect">Target Page</label>
+            <select id="assignPageSelect"></select>
+          </div>
+          <div class="field">
+            <label for="assignSlotSelect">Target Section &amp; Slot</label>
+            <select id="assignSlotSelect"></select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="assignCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Apply to Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <input type="file" id="quickSwapInput" accept="image/*" style="display: none;" />
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Gallery — Green Pearl Sri Lanka Travel</title>
+<meta name="description" content="Real snapshots from recent Green Pearl journeys across Sri Lanka's beaches, ancient citadels, tea hills, and wildlife safaris.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/greenpearl.css">
+</head>
+<body>
+
+<nav id="nav">
+  <div class="container nav-inner">
+    <a href="/" class="logo"><span class="logo-mark">🌿</span><span>Green Pearl<small>Sri Lanka Travel</small></span></a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/explore.html">Explore</a>
+      <a href="/destinations.html">Destinations</a>
+      <a href="/packages.html">Packages</a>
+      <a href="/gallery.html" class="active">Gallery</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-phone" href="tel:+94112345678">📞 +94 11 234 5678</a>
+      <a href="/packages.html" class="btn btn-primary">Book Now</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="/">Home</a><a href="/explore.html">Explore</a><a href="/destinations.html">Destinations</a><a href="/packages.html">Packages</a><a href="/gallery.html">Gallery</a><a href="/contact.html">Contact</a>
+</div>
+
+<header class="page-hero">
+  <div class="hero-bg"><img fetchpriority="high" src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&amp;fit=crop&amp;w=2000&amp;q=80" alt="Sri Lanka photo gallery" data-slot="hero-0"></div>
+  <div class="page-hero-inner">
+    <div class="breadcrumb"><a href="/">Home</a> <span>/</span> <span>Photo Gallery</span></div>
+    <h1>Moments from <em>our</em> travellers</h1>
+    <p class="lead">Real snapshots from recent Green Pearl journeys. Filter by mood or click any photo to view it full-size.</p>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-bar reveal">
+      <button class="filter-btn active" data-gf="all">All Photos</button>
+      <button class="filter-btn" data-gf="beach">🏖️ Beaches</button>
+      <button class="filter-btn" data-gf="culture">🏛️ Culture</button>
+      <button class="filter-btn" data-gf="wildlife">🦁 Wildlife</button>
+      <button class="filter-btn" data-gf="hills">🍃 Hill Country</button>
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid">
+      <figure class="g-item reveal" data-gcat="beach"><img loading="lazy" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Beach" data-slot="gallery-0"><figcaption>🏖️ Bentota Beach</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="wildlife"><img loading="lazy" src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Elephant" data-slot="gallery-1"><figcaption>🐘 Minneriya Elephants</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="culture"><img loading="lazy" src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Sigiriya" data-slot="gallery-2"><figcaption>🏰 Sigiriya Fortress</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="beach"><img loading="lazy" src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Aerial beach" data-slot="gallery-3"><figcaption>🌊 Mirissa Coast</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="hills"><img loading="lazy" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Tea hills" data-slot="gallery-4"><figcaption>🍃 Ella Tea Hills</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="beach"><img loading="lazy" src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Snorkeling" data-slot="gallery-5"><figcaption>🤿 Pigeon Island Snorkel</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="beach"><img loading="lazy" src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Beach sunset" data-slot="gallery-6"><figcaption>🌅 Weligama Sunset</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="culture"><img loading="lazy" src="https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Temple" data-slot="gallery-7"><figcaption>🛕 Kandy Temple</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="hills"><img loading="lazy" src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Lake canoe" data-slot="gallery-8"><figcaption>🛶 Horton Plains Lake</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="beach"><img loading="lazy" src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Resort pool" data-slot="gallery-9"><figcaption>🏝️ Luxury Resort Stay</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="wildlife"><img loading="lazy" src="https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Safari" data-slot="gallery-10"><figcaption>🦁 Yala Safari</figcaption></figure>
+      <figure class="g-item reveal" data-gcat="hills"><img loading="lazy" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Mountain lake" data-slot="gallery-11"><figcaption>🏔️ Knuckles Range</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a href="/" class="logo"><span class="logo-mark">🌿</span><span>Green Pearl<small>Sri Lanka Travel</small></span></a>
+        <p>A modern Sri Lanka travel agency crafting bright, responsible journeys since 2010. Licensed by the Sri Lanka Tourism Development Authority.</p>
+        <div class="socials">
+          <a href="/contact.html" aria-label="Facebook">f</a><a href="/gallery.html" aria-label="Instagram">◎</a><a href="/contact.html" aria-label="X">𝕏</a><a href="/explore.html" aria-label="YouTube">▶</a><a href="/contact.html" aria-label="WhatsApp">💬</a>
+        </div>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="/">Home</a><a href="/explore.html">Explore Sri Lanka</a><a href="/destinations.html">Destinations</a><a href="/packages.html">Tour Packages</a><a href="/gallery.html">Photo Gallery</a><a href="/contact.html">Contact Us</a>
+      </div>
+      <div>
+        <h4>Popular Tours</h4>
+        <a href="/cultural-triangle.html">Cultural Triangle</a><a href="/south-coast-escape.html">South Coast Escape</a><a href="/yala-safari.html">Yala Safari</a><a href="/hill-country-trails.html">Hill Country Trails</a><a href="/honeymoon-special.html">Honeymoon Special</a><a href="/grand-round-tour.html">Grand Round Tour</a>
+      </div>
+      <div>
+        <h4>Get Travel Deals</h4>
+        <p style="font-size:.93rem;opacity:.85">Seasonal offers and hidden gems, once a month. No spam.</p>
+        <form class="newsletter" id="newsForm"><input type="email" placeholder="Your email address" required="" id="newsEmail"><button type="submit">Join</button></form>
+        <div style="margin-top:22px">
+          <div class="contact-line"><span>📍</span> 42 Galle Road, Colombo 03, Sri Lanka</div>
+          <div class="contact-line"><span>📞</span> +94 11 234 5678</div>
+          <div class="contact-line"><span>✉️</span> hello@greenpearl.lk</div>
+          <div class="contact-line"><span>🕐</span> Mon–Sat · 8:30 AM – 6:30 PM</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Green Pearl Travels (Pvt) Ltd. All rights reserved.</span>
+      <span class="footer-legal"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · SLTDA Reg. No. TRA/2010/0847</span>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox"><button class="lb-close" id="lbClose">✕</button><img loading="lazy" id="lbImg" src="" alt="Gallery photo"><span class="lb-cap" id="lbCap"></span></div>
+<div class="toast" id="toast"></div>
+<button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+<script src="/vendor/gsap/gsap.min.js" defer=""></script>
+<script src="/vendor/gsap/ScrollTrigger.min.js" defer=""></script>
+<script src="/vendor/lenis/lenis.min.js" defer=""></script>
+<script src="/greenpearl.js" defer=""></script>
+
+
+</body></html>

@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'mchethiyabandara@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll([
+          'key', 'filename', 'url', 'mimeType', 'size',
+          'storage', 'uploadedByUid', 'uploadedByEmail', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'key', 'filename', 'url', 'mimeType', 'size',
+          'storage', 'uploadedByUid', 'uploadedByEmail', 'createdAt'
+        ])
+        && data.key is string && data.key.size() >= 12 && data.key.size() <= 200
+        && data.key.matches('^greenpearl/[a-zA-Z0-9_.\\-]+$')
+        && data.filename is string && data.filename.size() >= 1 && data.filename.size() <= 120
+        && data.url is string && data.url.size() >= 5 && data.url.size() <= 500
+        && data.mimeType in ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']
+        && data.size is number && data.size > 0 && data.size <= 10485760
+        && data.storage == 'r2'
+        && data.uploadedByUid is string && data.uploadedByUid == request.auth.uid
+        && data.uploadedByEmail is string && data.uploadedByEmail.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteMedia(data) {
+      return data.keys().hasAll([
+          'pageId', 'slotId', 'sectionId', 'sectionName', 'label',
+          'src', 'r2Key', 'alt', 'caption', 'category', 'deleted',
+          'customAdded', 'updatedByUid', 'updatedByEmail', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pageId', 'slotId', 'sectionId', 'sectionName', 'label',
+          'src', 'r2Key', 'alt', 'caption', 'category', 'deleted',
+          'customAdded', 'updatedByUid', 'updatedByEmail', 'createdAt', 'updatedAt'
+        ])
+        && data.pageId is string && data.pageId.size() >= 1 && data.pageId.size() <= 64
+        && data.pageId.matches('^[a-z0-9\\-]+$')
+        && data.slotId is string && data.slotId.size() >= 1 && data.slotId.size() <= 128
+        && data.slotId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.sectionId is string && data.sectionId.size() >= 1 && data.sectionId.size() <= 64
+        && data.sectionName is string && data.sectionName.size() >= 1 && data.sectionName.size() <= 100
+        && data.label is string && data.label.size() <= 200
+        && data.src is string && data.src.size() <= 600
+        && data.r2Key is string && data.r2Key.size() <= 200
+        && data.alt is string && data.alt.size() <= 300
+        && data.caption is string && data.caption.size() <= 300
+        && data.category is string && data.category.size() <= 64
+        && data.deleted is bool
+        && data.customAdded is bool
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.updatedByEmail is string && data.updatedByEmail.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /media_assets/{assetId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(assetId)
+        && isValidMediaAsset(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(assetId)
+        && isValidMediaAsset(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().uploadedByUid == existing().uploadedByUid;
+      allow delete: if isAdmin() && isValidId(assetId);
+    }
+
+    match /site_media/{slotKey} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(slotKey)
+        && isValidSiteMedia(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(slotKey)
+        && isValidSiteMedia(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().pageId == existing().pageId
+        && incoming().slotId == existing().slotId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'src', 'r2Key', 'alt', 'caption', 'category',
+          'deleted', 'updatedByUid', 'updatedByEmail', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(slotKey);
+    }
+
+    match /admins/{uid} {
+      allow get: if isAdmin() && isValidId(uid);
+      allow list, write: if false;
+    }
+
+    match /test/connection {
+      allow get: if isAdmin();
+    }
+  }
+}
