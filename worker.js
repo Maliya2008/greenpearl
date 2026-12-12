@@ -1204,10 +1204,33 @@ export default {
     }
 
     // 5. HTML Routes (apply R2 overrides for storefront pages) + Static Assets fallback
+    async function fetchAssetDirect(assetPath) {
+      const assetUrl = new URL(assetPath, url.origin);
+      const assetReq = new Request(assetUrl.toString(), {
+        method: method === 'HEAD' ? 'HEAD' : 'GET',
+        headers: request.headers,
+      });
+      let resp = await env.ASSETS.fetch(assetReq);
+      if (resp.status >= 300 && resp.status < 400) {
+        const loc = resp.headers.get('location');
+        if (loc) {
+          const nextUrl = new URL(loc, url.origin);
+          if (nextUrl.pathname !== assetUrl.pathname) {
+            resp = await env.ASSETS.fetch(
+              new Request(nextUrl.toString(), {
+                method: method === 'HEAD' ? 'HEAD' : 'GET',
+                headers: request.headers,
+              })
+            );
+          }
+        }
+      }
+      return resp;
+    }
+
     const routeMeta = PAGE_ROUTE_MAP[pathname];
     if (routeMeta) {
-      const assetUrl = new URL(routeMeta.asset, url.origin);
-      const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      const assetResp = await fetchAssetDirect(routeMeta.asset);
       if (!assetResp.ok) return assetResp;
 
       if (!routeMeta.pageId) {
@@ -1225,8 +1248,7 @@ export default {
       return staticResp;
     }
 
-    const fallbackUrl = new URL('/index.html', url.origin);
-    const fallbackResp = await env.ASSETS.fetch(new Request(fallbackUrl.toString(), request));
+    const fallbackResp = await fetchAssetDirect('/index.html');
     if (!fallbackResp.ok) return fallbackResp;
     const state = await loadSiteOverrides(env);
     return transformHtmlWithOverrides(fallbackResp, 'home', state);
