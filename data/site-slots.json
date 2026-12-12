@@ -1,0 +1,636 @@
+{
+  "pages": [
+    {
+      "id": "home",
+      "title": "Home",
+      "path": "/",
+      "description": "Main landing hero and curated page preview cards.",
+      "sections": [
+        {
+          "id": "home-hero",
+          "title": "Hero Banner",
+          "description": "Full-screen opening image behind the main headline.",
+          "slots": [
+            {
+              "key": "hero.bg",
+              "label": "Hero Background Image",
+              "dimensions": "1440 × 900 px",
+              "defaultScene": "misty-highlands",
+              "defaultAlt": "Misty mountains and winding roads in central Sri Lanka",
+              "defaultObjectPosition": "center 42%"
+            }
+          ]
+        },
+        {
+          "id": "home-hub",
+          "title": "Explore Vireya Hub Cards",
+          "description": "Six overview cards linking visitors to each dedicated page.",
+          "slots": [
+            {
+              "key": "home.hub.grand",
+              "label": "The Grand Sri Lanka Card",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "sigiriya",
+              "defaultAlt": "Aerial view of Sigiriya Rock Fortress, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "home.hub.vision",
+              "label": "Vision & Difference Card",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "tea-hills",
+              "defaultAlt": "Lush tea plantations in Nuwara Eliya, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "home.hub.cultural",
+              "label": "Cultural Journeys Card",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "dambulla",
+              "defaultAlt": "Ancient Buddhist cave temple in Dambulla, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "home.hub.wildlife",
+              "label": "Wildlife Adventures Card",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "yala-safari",
+              "defaultAlt": "Wild Sri Lankan elephant in its natural habitat",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "home.hub.tropical",
+              "label": "Tropical Escapes Card",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "mirissa-beach",
+              "defaultAlt": "Palm-fringed tropical beach in Mirissa, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "home.hub.gallery",
+              "label": "The Ceylon Gallery Card",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "ella-train",
+              "defaultAlt": "Train crossing the Nine Arches Bridge in Ella",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vision",
+      "title": "Our Vision",
+      "path": "/vision",
+      "description": "Vision, Mission, and The Vireya Difference sections.",
+      "sections": [
+        {
+          "id": "vision-banner",
+          "title": "Page Banner",
+          "description": "Top header background on the Vision page.",
+          "slots": [
+            {
+              "key": "vision.hero",
+              "label": "Vision Page Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "tea-hills",
+              "defaultAlt": "Lush tea plantations in Nuwara Eliya, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "vision-collage",
+          "title": "Vision & Mission Collage",
+          "description": "Layered primary and accent images beside Vision & Mission.",
+          "slots": [
+            {
+              "key": "vision.main",
+              "label": "Primary Collage Image",
+              "dimensions": "720 × 560 px",
+              "defaultScene": "tea-hills",
+              "defaultAlt": "Lush tea plantations in Nuwara Eliya, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "vision.accent",
+              "label": "Accent Overlay Image",
+              "dimensions": "540 × 380 px",
+              "defaultScene": "kandyan-culture",
+              "defaultAlt": "Traditional Sri Lankan cultural performance",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "vision-why",
+          "title": "The Vireya Difference",
+          "description": "Featured photo above the four travel pillars.",
+          "slots": [
+            {
+              "key": "why.main",
+              "label": "Vireya Difference Feature",
+              "dimensions": "720 × 540 px",
+              "defaultScene": "tropical-sunset",
+              "defaultAlt": "Tropical beach sunset in Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "packages",
+      "title": "Packages",
+      "path": "/packages",
+      "description": "All journeys catalog with Signature Tour, Island Escapes, and Luxury Tours.",
+      "sections": [
+        {
+          "id": "packages-banner",
+          "title": "Page Banner",
+          "description": "Top header background on the Packages page.",
+          "slots": [
+            {
+              "key": "packages.hero",
+              "label": "Packages Page Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "sigiriya",
+              "defaultAlt": "Aerial view of Sigiriya Rock Fortress, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "packages-signature",
+          "title": "Signature Journey",
+          "description": "Large showcase image for The Grand Sri Lanka.",
+          "slots": [
+            {
+              "key": "signature.main",
+              "label": "The Grand Sri Lanka Showcase",
+              "dimensions": "960 × 1100 px",
+              "defaultScene": "sigiriya",
+              "defaultAlt": "Aerial view of Sigiriya Rock Fortress, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "packages-escapes",
+          "title": "Island Escapes",
+          "description": "Three-column Island Escapes package cards.",
+          "slots": [
+            {
+              "key": "exp.01",
+              "label": "Short Escape (10N / 11D)",
+              "dimensions": "720 × 520 px",
+              "defaultScene": "ella-train",
+              "defaultAlt": "Blue train travelling through the tea country of Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "exp.02",
+              "label": "Classic Island Escape (5N / 6D)",
+              "dimensions": "720 × 520 px",
+              "defaultScene": "kandy-temple",
+              "defaultAlt": "Temple of the Sacred Tooth Relic in Kandy, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "exp.03",
+              "label": "Wildlife Adventure (6 Days)",
+              "dimensions": "720 × 520 px",
+              "defaultScene": "yala-safari",
+              "defaultAlt": "Wild Sri Lankan elephant in its natural habitat",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "packages-luxury",
+          "title": "Luxury & Special Tours",
+          "description": "Three-column Luxury & Special experience cards.",
+          "slots": [
+            {
+              "key": "luxury.01",
+              "label": "Tropical Island Escape",
+              "dimensions": "720 × 500 px",
+              "defaultScene": "mirissa-beach",
+              "defaultAlt": "Palm-fringed tropical beach in Mirissa, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "luxury.02",
+              "label": "Cultural Heritage Tour",
+              "dimensions": "720 × 500 px",
+              "defaultScene": "dambulla",
+              "defaultAlt": "Ancient Buddhist cave temple in Dambulla, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "luxury.03",
+              "label": "Adventure Expedition",
+              "dimensions": "720 × 500 px",
+              "defaultScene": "ella-train",
+              "defaultAlt": "Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grand-sri-lanka",
+      "title": "The Grand Sri Lanka",
+      "path": "/grand-sri-lanka",
+      "description": "Dedicated 15-day signature itinerary page.",
+      "sections": [
+        {
+          "id": "grand-banner",
+          "title": "Page Banner",
+          "description": "Hero banner on The Grand Sri Lanka page.",
+          "slots": [
+            {
+              "key": "grand.hero",
+              "label": "Grand Sri Lanka Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "sigiriya",
+              "defaultAlt": "Aerial view of Sigiriya Rock Fortress, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "grand-sidebar",
+          "title": "Booking Sidebar",
+          "description": "Photo inside the sticky quote sidebar.",
+          "slots": [
+            {
+              "key": "grand.sidebar",
+              "label": "Sidebar Preview Image",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "sigiriya",
+              "defaultAlt": "Sigiriya Rock Fortress, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cultural-journeys",
+      "title": "Cultural Journeys",
+      "path": "/cultural-journeys",
+      "description": "Dedicated Cultural Heritage & Classic Island Escape page.",
+      "sections": [
+        {
+          "id": "cultural-banner",
+          "title": "Page Banner",
+          "description": "Hero banner on Cultural Journeys.",
+          "slots": [
+            {
+              "key": "cultural.hero",
+              "label": "Cultural Journeys Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "dambulla",
+              "defaultAlt": "Ancient Buddhist cave temple in Dambulla, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "cultural-sidebar",
+          "title": "Booking Sidebar",
+          "description": "Photo inside the quote sidebar.",
+          "slots": [
+            {
+              "key": "cultural.sidebar",
+              "label": "Sidebar Preview Image",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "kandy-temple",
+              "defaultAlt": "Temple of the Sacred Tooth Relic in Kandy, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wildlife-adventures",
+      "title": "Wildlife Adventures",
+      "path": "/wildlife-adventures",
+      "description": "Dedicated Safari & Adventure Expedition page.",
+      "sections": [
+        {
+          "id": "wildlife-banner",
+          "title": "Page Banner",
+          "description": "Hero banner on Wildlife Adventures.",
+          "slots": [
+            {
+              "key": "wildlife.hero",
+              "label": "Wildlife Adventures Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "yala-safari",
+              "defaultAlt": "Wild Sri Lankan elephant in its natural habitat",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "wildlife-sidebar",
+          "title": "Booking Sidebar",
+          "description": "Photo inside the quote sidebar.",
+          "slots": [
+            {
+              "key": "wildlife.sidebar",
+              "label": "Sidebar Preview Image",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "ella-train",
+              "defaultAlt": "Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tropical-escapes",
+      "title": "Tropical Escapes",
+      "path": "/tropical-escapes",
+      "description": "Dedicated Coastal & Short Escape page.",
+      "sections": [
+        {
+          "id": "tropical-banner",
+          "title": "Page Banner",
+          "description": "Hero banner on Tropical Escapes.",
+          "slots": [
+            {
+              "key": "tropical.hero",
+              "label": "Tropical Escapes Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "mirissa-beach",
+              "defaultAlt": "Palm-fringed tropical beach in Mirissa, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "tropical-sidebar",
+          "title": "Booking Sidebar",
+          "description": "Photo inside the quote sidebar.",
+          "slots": [
+            {
+              "key": "tropical.sidebar",
+              "label": "Sidebar Preview Image",
+              "dimensions": "720 × 440 px",
+              "defaultScene": "ella-train",
+              "defaultAlt": "Blue train travelling through the tea country of Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery",
+      "path": "/gallery",
+      "description": "The Ceylon Collection 12-frame Bento photo grid and lightbox.",
+      "sections": [
+        {
+          "id": "gallery-banner",
+          "title": "Page Banner",
+          "description": "Hero banner on the Gallery page.",
+          "slots": [
+            {
+              "key": "gallery.hero",
+              "label": "Gallery Page Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "ella-train",
+              "defaultAlt": "Train crossing the Nine Arches Bridge in Ella",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "gallery-bento",
+          "title": "Bento Photo Grid (12 Frames)",
+          "description": "Click any frame to upload a photo, customize its caption tag, or toggle visibility.",
+          "slots": [
+            {
+              "key": "gallery.a",
+              "label": "Frame A · Wide Feature",
+              "dimensions": "1440 × 900 px",
+              "defaultScene": "sigiriya",
+              "defaultAlt": "Sigiriya Rock Fortress rising above the jungle",
+              "defaultCaption": "Sigiriya Rock Fortress",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.b",
+              "label": "Frame B · Top Right",
+              "dimensions": "960 × 500 px",
+              "defaultScene": "tea-hills",
+              "defaultAlt": "Rolling tea plantations in the Sri Lankan highlands",
+              "defaultCaption": "Nuwara Eliya",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.c",
+              "label": "Frame C · Tall Center",
+              "dimensions": "720 × 900 px",
+              "defaultScene": "ella-train",
+              "defaultAlt": "Train crossing the Nine Arches Bridge in Ella",
+              "defaultCaption": "Ella",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.d",
+              "label": "Frame D · Upper Right",
+              "dimensions": "720 × 500 px",
+              "defaultScene": "yala-safari",
+              "defaultAlt": "Sri Lankan elephant in the wild",
+              "defaultCaption": "Yala & Minneriya",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.e",
+              "label": "Frame E · Tall Left",
+              "dimensions": "720 × 900 px",
+              "defaultScene": "mirissa-beach",
+              "defaultAlt": "Tropical beach with palm trees in Mirissa",
+              "defaultCaption": "Mirissa",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.f",
+              "label": "Frame F · Mid Square",
+              "dimensions": "720 × 500 px",
+              "defaultScene": "kandyan-culture",
+              "defaultAlt": "Traditional Sri Lankan dancer silhouetted at sunset",
+              "defaultCaption": "Heritage",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.g",
+              "label": "Frame G · Tall Right",
+              "dimensions": "720 × 900 px",
+              "defaultScene": "galle-fort",
+              "defaultAlt": "White colonial building with tiled roof in Galle Fort",
+              "defaultCaption": "Galle Fort",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.h",
+              "label": "Frame H · Mid Wide",
+              "dimensions": "960 × 500 px",
+              "defaultScene": "misty-highlands",
+              "defaultAlt": "Misty mountain landscape in central Sri Lanka",
+              "defaultCaption": "Central Highlands",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.i",
+              "label": "Frame I · Lower Wide",
+              "dimensions": "960 × 500 px",
+              "defaultScene": "kandy-temple",
+              "defaultAlt": "Temple of the Sacred Tooth Relic in Kandy, Sri Lanka",
+              "defaultCaption": "Kandy",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.j",
+              "label": "Frame J · Tall Lower",
+              "dimensions": "720 × 900 px",
+              "defaultScene": "tropical-sunset",
+              "defaultAlt": "Golden sunset over a tropical Sri Lankan beach",
+              "defaultCaption": "Southern Coast",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.k",
+              "label": "Frame K · Tall Corner",
+              "dimensions": "720 × 900 px",
+              "defaultScene": "dambulla",
+              "defaultAlt": "Ancient Buddhist cave temple in Dambulla, Sri Lanka",
+              "defaultCaption": "Dambulla",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            },
+            {
+              "key": "gallery.l",
+              "label": "Frame L · Bottom Wide",
+              "dimensions": "960 × 500 px",
+              "defaultScene": "ella-train",
+              "defaultAlt": "Blue train travelling through the tea country of Sri Lanka",
+              "defaultCaption": "Hill Country",
+              "isGallery": true,
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "title": "Contact, FAQ & Reviews",
+      "path": "/contact",
+      "description": "Banners for Contact, Planning FAQ, and Guest Reviews pages.",
+      "sections": [
+        {
+          "id": "contact-banner",
+          "title": "Contact Page (/contact)",
+          "description": "Top header background on the Contact page.",
+          "slots": [
+            {
+              "key": "contact.hero",
+              "label": "Contact Page Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "tropical-sunset",
+              "defaultAlt": "Tropical beach sunset in Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "faq-banner",
+          "title": "Planning FAQ (/faq)",
+          "description": "Top header background on the Planning FAQ page.",
+          "slots": [
+            {
+              "key": "faq.hero",
+              "label": "Planning FAQ Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "misty-highlands",
+              "defaultAlt": "Misty mountain landscape in central Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "reviews-banner",
+          "title": "Guest Reviews (/reviews)",
+          "description": "Top header background on the Guest Reviews page.",
+          "slots": [
+            {
+              "key": "reviews.hero",
+              "label": "Guest Reviews Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "galle-fort",
+              "defaultAlt": "White colonial building with tiled roof in Galle Fort",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legal",
+      "title": "Legal Pages",
+      "path": "/privacy-policy",
+      "description": "Banners for Privacy Policy and Terms & Conditions pages.",
+      "sections": [
+        {
+          "id": "privacy-banner",
+          "title": "Privacy Policy (/privacy-policy)",
+          "description": "Top header background on Privacy Policy.",
+          "slots": [
+            {
+              "key": "privacy.hero",
+              "label": "Privacy Policy Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "misty-highlands",
+              "defaultAlt": "Misty mountains in central Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        },
+        {
+          "id": "terms-banner",
+          "title": "Terms & Conditions (/terms)",
+          "description": "Top header background on Terms & Conditions.",
+          "slots": [
+            {
+              "key": "terms.hero",
+              "label": "Terms & Conditions Hero",
+              "dimensions": "1440 × 520 px",
+              "defaultScene": "galle-fort",
+              "defaultAlt": "Galle Fort, Sri Lanka",
+              "defaultObjectPosition": "center center"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

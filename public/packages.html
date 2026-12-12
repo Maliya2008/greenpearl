@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journeys &amp; Packages — Vireya Ceylon</title>
+  <meta name="description" content="Explore signature Sri Lanka tours, island escapes, wildlife safaris, cultural heritage journeys, and luxury coastal stays with Vireya Ceylon." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">VIREYA CEYLON</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/">Home</a>
+        <a href="/vision">Vision</a>
+        <a href="/packages" class="active">Packages</a>
+        <a href="/gallery">Gallery</a>
+        <a href="/reviews">Reviews</a>
+        <a href="/contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/contact" class="btn btn-primary btn-sm nav-cta">Plan Journey</a>
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <button type="button" class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">✕</button>
+    <a href="/">Home</a>
+    <a href="/vision">Vision</a>
+    <a href="/packages" class="active">Packages</a>
+    <a href="/gallery">Gallery</a>
+    <a href="/reviews">Reviews</a>
+    <a href="/contact">Contact</a>
+    <a href="/contact" class="btn btn-accent">Plan Journey</a>
+  </div>
+
+  <main>
+    <header class="page-hero">
+      <div class="page-hero-bg">
+        <img data-image-key="packages.hero" data-scene="sigiriya" alt="Aerial view of Sigiriya Rock Fortress, Sri Lanka" referrerpolicy="no-referrer" />
+      </div>
+      <div class="page-hero-overlay"></div>
+      <div class="page-hero-inner">
+        <div class="breadcrumbs">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Packages</span>
+        </div>
+        <div class="eyebrow">Curated Journeys · Private Chauffeur-Guided</div>
+        <h1>Signature Tours &amp; Island Escapes.</h1>
+        <p>Filter by travel focus or duration, compare up to three itineraries side by side, or open any dedicated route page.</p>
+      </div>
+    </header>
+
+    <section class="section-pad">
+      <div class="container">
+        <div class="packages-toolbar">
+          <div class="packages-filter-group" role="group" aria-label="Filter journey categories">
+            <button type="button" class="filter-pill active" data-package-filter="all">All Journeys</button>
+            <button type="button" class="filter-pill" data-package-filter="signature">Signature Tour</button>
+            <button type="button" class="filter-pill" data-package-filter="escapes">Island Escapes</button>
+            <button type="button" class="filter-pill" data-package-filter="luxury">Luxury &amp; Special</button>
+          </div>
+
+          <div class="packages-filter-group" role="group" aria-label="Filter by trip duration">
+            <button type="button" class="filter-pill active" data-duration-filter="all">All Lengths</button>
+            <button type="button" class="filter-pill" data-duration-filter="short">5–6 Days</button>
+            <button type="button" class="filter-pill" data-duration-filter="medium">7–11 Days</button>
+            <button type="button" class="filter-pill" data-duration-filter="grand">14–15 Days</button>
+          </div>
+        </div>
+
+        <p class="meta-line" id="compareCountText" style="margin-bottom: 24px;">Select up to 3 journeys using Compare buttons below</p>
+
+        <div id="packagesCatalog">
+          <section data-package-category="signature" style="margin-bottom: 56px;">
+            <div class="signature-wide" data-pkg-category="signature" data-pkg-duration="grand">
+              <div class="signature-image">
+                <img data-image-key="signature.main" data-scene="sigiriya" alt="Aerial view of Sigiriya Rock Fortress, Sri Lanka" referrerpolicy="no-referrer" />
+              </div>
+
+              <div class="signature-content">
+                <div class="meta-line">
+                  <span class="eyebrow">Signature Journey</span>
+                  <span aria-hidden="true">·</span>
+                  <span>14 Nights / 15 Days</span>
+                </div>
+                <h3>The Grand Sri Lanka</h3>
+                <p class="signature-desc">
+                  An extraordinary circuit through Sri Lanka's ancient kingdoms, misty tea highlands, wildlife-rich national parks, and golden southern coastline.
+                </p>
+
+                <ul class="inclusions-list">
+                  <li>Bed &amp; Breakfast Stays</li>
+                  <li>Private AC Vehicle</li>
+                  <li>English-Speaking Chauffeur</li>
+                  <li>Double Room Accommodation</li>
+                </ul>
+
+                <div class="price-area">
+                  <div class="price-label">Tailored pricing by dates &amp; hotel tier</div>
+                  <div class="price-area-actions">
+                    <a href="/grand-sri-lanka" class="btn btn-primary">View Dedicated Page</a>
+                    <a href="/contact?journey=The%20Grand%20Sri%20Lanka" class="btn btn-outline">Request Quote</a>
+                    <button type="button" class="compare-toggle" data-compare-id="grand">+ Compare</button>
+                  </div>
+                </div>
+
+                <div class="accordions">
+                  <div class="accordion">
+                    <button type="button" class="accordion-header" aria-expanded="false">
+                      Explore Full 15-Day Route <span class="plus">+</span>
+                    </button>
+                    <div class="accordion-content">
+                      <div class="accordion-inner">
+                        <ul class="itinerary-list">
+                          <li><strong>Day 1</strong><span>Arrival – Negombo</span></li>
+                          <li><strong>Day 2</strong><span>Negombo city tour</span></li>
+                          <li><strong>Day 3</strong><span>Negombo → Sigiriya (3 nights)</span></li>
+                          <li><strong>Day 4</strong><span>Sigiriya Rock &amp; Minneriya Safari</span></li>
+                          <li><strong>Day 5</strong><span>Polonnaruwa ancient ruins</span></li>
+                          <li><strong>Day 6</strong><span>Sigiriya → Kandy (2 nights)</span></li>
+                          <li><strong>Day 7</strong><span>Kandy cultural heritage</span></li>
+                          <li><strong>Day 8</strong><span>Kandy → Nuwara Eliya</span></li>
+                          <li><strong>Day 9</strong><span>Horton Plains → Ella (2 nights)</span></li>
+                          <li><strong>Day 10</strong><span>Ella bridges &amp; tea viewpoints</span></li>
+                          <li><strong>Day 11</strong><span>Ella → Mirissa</span></li>
+                          <li><strong>Day 12</strong><span>Mirissa → Unawatuna (3 nights)</span></li>
+                          <li><strong>Day 13–14</strong><span>Beach leisure &amp; Galle Fort</span></li>
+                          <li><strong>Day 15</strong><span>Airport Departure</span></li>
+                        </ul>
+                        <div class="itinerary-highlight">
+                          <strong>Itinerary Highlights</strong>
+                          Sigiriya Fortress, Minneriya Safari, Temple of the Tooth, Tea Plantations, Nine Arches Bridge, Whale Watching, and Galle Fort.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="escapes" data-package-category="escapes" style="margin-bottom: 56px;">
+            <div class="section-head" style="margin-bottom: 24px;">
+              <div class="eyebrow">Island Escapes</div>
+              <h2>Focused Multi-Region Circuits.</h2>
+            </div>
+
+            <div class="experience-grid">
+              <article class="exp-card" data-pkg-category="escapes" data-pkg-duration="medium">
+                <div class="exp-card-img">
+                  <img data-image-key="exp.01" data-scene="ella-train" alt="Blue train travelling through the tea country of Sri Lanka" referrerpolicy="no-referrer" />
+                </div>
+                <div class="exp-card-body">
+                  <div class="meta-line">
+                    <span>10 Nights / 11 Days</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Highlands &amp; Rainforest</span>
+                  </div>
+                  <h3>Short Escape</h3>
+                  <p class="exp-desc">
+                    Explore the spectacular landscapes of Nuwara Eliya, Udawalawe, Sinharaja Rain Forest, Kitulgala, Colombo, and Ella.
+                  </p>
+                  <ul class="exp-highlights">
+                    <li>Boutique &amp; luxury stays</li>
+                    <li>Scenic mountain train route</li>
+                    <li>Sinharaja guided canopy walk</li>
+                  </ul>
+                  <div class="exp-card-footer">
+                    <div class="exp-card-actions">
+                      <a href="/tropical-escapes" class="btn btn-primary btn-sm">Explore Escape</a>
+                      <a href="/contact?journey=Custom%20Sri%20Lanka%20Journey" class="btn btn-outline btn-sm">Quote</a>
+                      <button type="button" class="compare-toggle" data-compare-id="short">+ Compare</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="exp-card" data-pkg-category="escapes" data-pkg-duration="short">
+                <div class="exp-card-img">
+                  <img data-image-key="exp.02" data-scene="kandy-temple" alt="Temple of the Sacred Tooth Relic in Kandy, Sri Lanka" referrerpolicy="no-referrer" />
+                </div>
+                <div class="exp-card-body">
+                  <div class="meta-line">
+                    <span>5 Nights / 6 Days</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Cultural Triangle</span>
+                  </div>
+                  <h3>Classic Island Escape</h3>
+                  <p class="exp-desc">
+                    Discover the cultural heart of Sri Lanka across Kandy, Sigiriya, Minneriya National Park, Negombo, and Dambulla.
+                  </p>
+                  <ul class="exp-highlights">
+                    <li>Curated luxury stays</li>
+                    <li>Negombo coastal unwind</li>
+                    <li>Dambulla Golden Caves</li>
+                  </ul>
+                  <div class="exp-card-footer">
+                    <div class="exp-card-actions">
+                      <a href="/cultural-journeys" class="btn btn-primary btn-sm">Explore Heritage</a>
+                      <a href="/contact?journey=Cultural%20Heritage%20Tour" class="btn btn-outline btn-sm">Quote</a>
+                      <button type="button" class="compare-toggle" data-compare-id="classic">+ Compare</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="exp-card" data-pkg-category="escapes" data-pkg-duration="short">
+                <div class="exp-card-img">
+                  <img data-image-key="exp.03" data-scene="yala-safari" alt="Wild Sri Lankan elephant in its natural habitat" referrerpolicy="no-referrer" />
+                </div>
+                <div class="exp-card-body">
+                  <div class="meta-line">
+                    <span>6 Days</span>
+                    <span aria-hidden="true">·</span>
+                    <span>National Parks</span>
+                  </div>
+                  <h3>Wildlife Adventure</h3>
+                  <p class="exp-desc">
+                    An unforgettable safari route tracking wild elephants and leopards across Yala, Udawalawe, and Minneriya.
+                  </p>
+                  <ul class="exp-highlights">
+                    <li>Private 4x4 jeep safaris</li>
+                    <li>Dawn leopard spotting</li>
+                    <li>Naturalist-led trails</li>
+                  </ul>
+                  <div class="exp-card-footer">
+                    <div class="exp-card-actions">
+                      <a href="/wildlife-adventures" class="btn btn-primary btn-sm">Explore Wildlife</a>
+                      <a href="/contact?journey=Wildlife%20Adventure" class="btn btn-outline btn-sm">Quote</a>
+                      <button type="button" class="compare-toggle" data-compare-id="wildlife">+ Compare</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section id="luxury" data-package-category="luxury" style="margin-bottom: 56px;">
+            <div class="section-head" style="margin-bottom: 24px;">
+              <div class="eyebrow">Luxury &amp; Special Collections</div>
+              <h2>Journeys Beyond Expectations.</h2>
+            </div>
+
+            <div class="luxury-rows">
+              <div class="luxury-row" data-pkg-category="luxury" data-pkg-duration="medium">
+                <div class="luxury-img">
+                  <img data-image-key="luxury.01" data-scene="mirissa-beach" alt="Palm-fringed tropical beach in Mirissa, Sri Lanka" referrerpolicy="no-referrer" />
+                </div>
+                <div class="luxury-content">
+                  <div class="eyebrow">Coastal Escapes · 5–8 Days</div>
+                  <h3>Tropical Island Escape</h3>
+                  <p>Relax and unwind with golden crescent beaches, coastal whale excursions, historic Galle Fort walks, and boutique resort stays.</p>
+                  <ul class="luxury-highlights">
+                    <li>Beachfront boutique resorts</li>
+                    <li>Coastal &amp; reef excursions</li>
+                    <li>Sunset Fort experiences</li>
+                  </ul>
+                  <div class="luxury-actions">
+                    <a href="/tropical-escapes" class="btn btn-primary btn-sm">Explore Experience</a>
+                    <a href="/contact?journey=Tropical%20Island%20Escape" class="btn btn-outline btn-sm">Request Quote</a>
+                    <button type="button" class="compare-toggle" data-compare-id="tropical">+ Compare</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="luxury-row" data-pkg-category="luxury" data-pkg-duration="medium">
+                <div class="luxury-img">
+                  <img data-image-key="luxury.02" data-scene="dambulla" alt="Ancient Buddhist cave temple in Dambulla, Sri Lanka" referrerpolicy="no-referrer" />
+                </div>
+                <div class="luxury-content">
+                  <div class="eyebrow">Cultural Journeys · 6–9 Days</div>
+                  <h3>Cultural Heritage Tour</h3>
+                  <p>Discover Sri Lanka's ancient kingdoms, sacred monastic ruins, and UNESCO World Heritage sites with local historical context.</p>
+                  <ul class="luxury-highlights">
+                    <li>Sacred temple visits</li>
+                    <li>Ancient royal cities</li>
+                    <li>UNESCO heritage triangle</li>
+                  </ul>
+                  <div class="luxury-actions">
+                    <a href="/cultural-journeys" class="btn btn-primary btn-sm">Explore Experience</a>
+                    <a href="/contact?journey=Cultural%20Heritage%20Tour" class="btn btn-outline btn-sm">Request Quote</a>
+                    <button type="button" class="compare-toggle" data-compare-id="cultural">+ Compare</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="luxury-row" data-pkg-category="luxury" data-pkg-duration="medium">
+                <div class="luxury-img">
+                  <img data-image-key="luxury.03" data-scene="ella-train" alt="Nine Arches Bridge surrounded by lush forest in Ella, Sri Lanka" referrerpolicy="no-referrer" />
+                </div>
+                <div class="luxury-content">
+                  <div class="eyebrow">Adventure Travel · 7–10 Days</div>
+                  <h3>Adventure Expedition</h3>
+                  <p>Experience thrilling adventures across Sri Lanka's cloud-forest peaks, white-water rivers, and mountain trekking trails.</p>
+                  <ul class="luxury-highlights">
+                    <li>Highland hiking trails</li>
+                    <li>Kitulgala river rafting</li>
+                    <li>Eco-camp &amp; canopy nights</li>
+                  </ul>
+                  <div class="luxury-actions">
+                    <a href="/wildlife-adventures" class="btn btn-primary btn-sm">Explore Experience</a>
+                    <a href="/contact?journey=Adventure%20Expedition" class="btn btn-outline btn-sm">Request Quote</a>
+                    <button type="button" class="compare-toggle" data-compare-id="adventure">+ Compare</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="compare-panel" id="comparePanel" style="display: none;">
+          <div class="compare-panel-head">
+            <div>
+              <div class="eyebrow">Side-by-Side Comparison</div>
+              <h3>Compare Selected Journeys</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="compareClearBtn">Clear Selection</button>
+          </div>
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <tbody id="compareTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad section-surface">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Optional Add-On Modules</div>
+          <h2>Seasonal Extensions &amp; Private Transfers.</h2>
+          <p>Attach any 2–3 night extension to an existing package or combine transfers directly from Bandaranaike International Airport.</p>
+        </div>
+
+        <div class="addons-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <article class="addon-item">
+            <span class="addon-num">Extension 01 · Colombo</span>
+            <h3>Colombo Heritage Walk</h3>
+            <p>Architecture of Geoffrey Bawa, Pettah spice markets, and sunset Galle Face Green dining on arrival or departure day.</p>
+            <span class="meta-line">1–2 Nights · 45 mins from CMB</span>
+          </article>
+
+          <article class="addon-item">
+            <span class="addon-num">Extension 02 · East Coast</span>
+            <h3>Trincomalee &amp; Pigeon Island</h3>
+            <p>Ideal May through September for calm turquoise bays, reef snorkelling, and deep-water blue whale sightings.</p>
+            <span class="meta-line">3 Nights · 5.5 hrs from CMB</span>
+          </article>
+
+          <article class="addon-item">
+            <span class="addon-num">Extension 03 · West Coast</span>
+            <h3>Bentota Lagoon Sanctuary</h3>
+            <p>Madu River mangrove boat safaris, cinnamon island visits, and serene riverfront boutique villas near the airport expressway.</p>
+            <span class="meta-line">2–3 Nights · 1.5 hrs from CMB</span>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h2>VIREYA CEYLON</h2>
+          <span class="footer-brand-origin">Colombo · Sri Lanka</span>
+          <p>Discover the extraordinary beauty of Sri Lanka, one meaningful private journey at a time.</p>
+          <a href="https://www.instagram.com/vireyaceylon/" target="_blank" rel="noopener noreferrer" class="link-arrow">Instagram · @vireyaceylon →</a>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/vision">Our Vision</a></li>
+            <li><a href="/packages">Packages</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/reviews">Guest Reviews</a></li>
+            <li><a href="/faq">Planning FAQ</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Journeys</h4>
+          <ul>
+            <li><a href="/grand-sri-lanka">The Grand Sri Lanka</a></li>
+            <li><a href="/cultural-journeys">Cultural Journeys</a></li>
+            <li><a href="/wildlife-adventures">Wildlife Adventures</a></li>
+            <li><a href="/tropical-escapes">Tropical Escapes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul class="footer-contact-list">
+            <li><span class="footer-contact-label">Email</span><a href="mailto:vireyaceylon@gmail.com">vireyaceylon@gmail.com</a></li>
+            <li><span class="footer-contact-label">Phone</span><a href="tel:+94766838709">076 683 8709</a></li>
+            <li><span class="footer-contact-label">WhatsApp</span><a href="https://wa.me/94773379258" target="_blank" rel="noopener noreferrer">077 337 9258</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Copyright © 2026 Vireya Ceylon. All Rights Reserved.</span>
+        <span class="footer-legal-links">
+          <a href="/privacy-policy">Privacy Policy</a>
+          <span aria-hidden="true">·</span>
+          <a href="/terms">Terms &amp; Conditions</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="mobile-bottom-bar" aria-label="Mobile quick navigation">
+    <a href="/" class="mobile-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a href="/vision" class="mobile-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg><span>Vision</span></a>
+    <a href="/packages" class="mobile-tab active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Packages</span></a>
+    <a href="/gallery" class="mobile-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-6 6"/></svg><span>Gallery</span></a>
+    <a href="/contact" class="mobile-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg><span>Contact</span></a>
+  </nav>
+
+  <a href="https://wa.me/94773379258" target="_blank" rel="noopener noreferrer" class="floating-contact-btn" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.29-1.65a11.9 11.9 0 0 0 5.77 1.47h.01c6.57 0 11.93-5.35 11.93-11.93 0-3.18-1.24-6.17-3.48-8.41zm-8.46 18.32h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.91a9.84 9.84 0 0 1 2.9 7c0 5.47-4.45 9.86-9.92 9.86zm5.44-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.08 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+  </a>
+
+  <script src="/app.js"></script>
+</body>
+</html>
