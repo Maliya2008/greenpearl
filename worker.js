@@ -1,0 +1,1234 @@
+import { PAGES_MANIFEST } from './lib/pages-manifest.js';
+
+const DEFAULT_PROJECT_ID = 'silver-booking-rsjh2';
+const DEFAULT_ADMIN_EMAIL = 'mchethiyabandara@gmail.com';
+const KEY_PREFIX = 'greenpearl/';
+const MANIFEST_OBJECT_KEY = '_config/site-media.json';
+const FIREBASE_JWKS_URL =
+  'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+
+const ALLOWED_IMAGE_TYPES = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'image/svg+xml': '.svg',
+};
+
+const PAGE_ROUTE_MAP = {
+  '/': { asset: '/index.html', pageId: 'home' },
+  '/index.html': { asset: '/index.html', pageId: 'home' },
+  '/greenpearl.html': { asset: '/greenpearl.html', pageId: 'home' },
+  '/admin': { asset: '/admin.html', pageId: null },
+  '/admin/': { asset: '/admin.html', pageId: null },
+  '/admin.html': { asset: '/admin.html', pageId: null },
+  '/explore': { asset: '/explore.html', pageId: 'explore' },
+  '/explore.html': { asset: '/explore.html', pageId: 'explore' },
+  '/destinations': { asset: '/destinations.html', pageId: 'destinations' },
+  '/destinations.html': { asset: '/destinations.html', pageId: 'destinations' },
+  '/packages': { asset: '/packages.html', pageId: 'packages' },
+  '/packages.html': { asset: '/packages.html', pageId: 'packages' },
+  '/gallery': { asset: '/gallery.html', pageId: 'gallery' },
+  '/gallery.html': { asset: '/gallery.html', pageId: 'gallery' },
+  '/contact': { asset: '/contact.html', pageId: 'contact' },
+  '/contact.html': { asset: '/contact.html', pageId: 'contact' },
+  '/cultural-triangle': { asset: '/cultural-triangle.html', pageId: 'cultural-triangle' },
+  '/cultural-triangle.html': { asset: '/cultural-triangle.html', pageId: 'cultural-triangle' },
+  '/south-coast-escape': { asset: '/south-coast-escape.html', pageId: 'south-coast-escape' },
+  '/south-coast-escape.html': { asset: '/south-coast-escape.html', pageId: 'south-coast-escape' },
+  '/yala-safari': { asset: '/yala-safari.html', pageId: 'yala-safari' },
+  '/yala-safari.html': { asset: '/yala-safari.html', pageId: 'yala-safari' },
+  '/hill-country-trails': { asset: '/hill-country-trails.html', pageId: 'hill-country-trails' },
+  '/hill-country-trails.html': { asset: '/hill-country-trails.html', pageId: 'hill-country-trails' },
+  '/honeymoon-special': { asset: '/honeymoon-special.html', pageId: 'honeymoon-special' },
+  '/honeymoon-special.html': { asset: '/honeymoon-special.html', pageId: 'honeymoon-special' },
+  '/grand-round-tour': { asset: '/grand-round-tour.html', pageId: 'grand-round-tour' },
+  '/grand-round-tour.html': { asset: '/grand-round-tour.html', pageId: 'grand-round-tour' },
+  '/privacy': { asset: '/privacy.html', pageId: 'privacy' },
+  '/privacy.html': { asset: '/privacy.html', pageId: 'privacy' },
+  '/terms': { asset: '/terms.html', pageId: 'terms' },
+  '/terms.html': { asset: '/terms.html', pageId: 'terms' },
+};
+
+const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+
+let jwksCache = { keys: [], expiresAt: 0 };
+let memoryState = { slots: {}, customGallery: [] };
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function base64UrlToUint8Array(str) {
+  const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function base64ToUint8Array(base64Str) {
+  const binary = atob(base64Str);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function toHex(buffer) {
+  return Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function sha256Hex(data) {
+  const input = typeof data === 'string' ? textEncoder.encode(data) : data;
+  const hash = await crypto.subtle.digest('SHA-256', input);
+  return toHex(hash);
+}
+
+async function hmacSha256(keyData, message) {
+  const rawKey = typeof keyData === 'string' ? textEncoder.encode(keyData) : keyData;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    rawKey,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  return crypto.subtle.sign('HMAC', key, textEncoder.encode(message));
+}
+
+function getAllowedAdminEmails(env) {
+  const raw = (env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL).trim();
+  return raw
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+async function fetchFirebaseJwks(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && jwksCache.keys.length && now < jwksCache.expiresAt) {
+    return jwksCache.keys;
+  }
+  const resp = await fetch(FIREBASE_JWKS_URL);
+  if (!resp.ok) {
+    throw new Error('Unable to fetch Firebase public signing keys.');
+  }
+  const data = await resp.json();
+  const cacheHeader = resp.headers.get('cache-control') || '';
+  const maxAgeMatch = cacheHeader.match(/max-age=(\d+)/i);
+  const maxAgeMs = maxAgeMatch ? Number(maxAgeMatch[1]) * 1000 : 300_000;
+  jwksCache = {
+    keys: Array.isArray(data.keys) ? data.keys : [],
+    expiresAt: now + Math.max(60_000, maxAgeMs),
+  };
+  return jwksCache.keys;
+}
+
+async function verifyFirebaseAdmin(request, env) {
+  const authHeader = request.headers.get('authorization') || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    return {
+      error: jsonResponse(
+        { error: 'Authentication required. Please sign in to the admin panel.' },
+        401
+      ),
+    };
+  }
+  const token = authHeader.slice('Bearer '.length).trim();
+  if (!token) {
+    return { error: jsonResponse({ error: 'Missing Firebase authentication token.' }, 401) };
+  }
+
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      throw new Error('Malformed JWT');
+    }
+    const [headerB64, payloadB64, sigB64] = parts;
+    const header = JSON.parse(textDecoder.decode(base64UrlToUint8Array(headerB64)));
+    const payload = JSON.parse(textDecoder.decode(base64UrlToUint8Array(payloadB64)));
+
+    if (header.alg !== 'RS256' || !header.kid) {
+      throw new Error('Unsupported token algorithm');
+    }
+
+    let keys = await fetchFirebaseJwks(false);
+    let jwk = keys.find((k) => k.kid === header.kid);
+    if (!jwk) {
+      keys = await fetchFirebaseJwks(true);
+      jwk = keys.find((k) => k.kid === header.kid);
+    }
+    if (!jwk) {
+      throw new Error('Unknown signing key');
+    }
+
+    const cryptoKey = await crypto.subtle.importKey(
+      'jwk',
+      jwk,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+
+    const validSig = await crypto.subtle.verify(
+      'RSASSA-PKCS1-v1_5',
+      cryptoKey,
+      base64UrlToUint8Array(sigB64),
+      textEncoder.encode(`${headerB64}.${payloadB64}`)
+    );
+    if (!validSig) {
+      throw new Error('Invalid token signature');
+    }
+
+    const projectId = (env.FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID).trim();
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (
+      payload.aud !== projectId ||
+      payload.iss !== `https://securetoken.google.com/${projectId}` ||
+      typeof payload.sub !== 'string' ||
+      !payload.sub ||
+      typeof payload.exp !== 'number' ||
+      payload.exp <= nowSec ||
+      typeof payload.iat !== 'number' ||
+      payload.iat > nowSec + 300
+    ) {
+      throw new Error('Invalid token claims');
+    }
+
+    if (!payload.email_verified) {
+      return {
+        error: jsonResponse(
+          { error: 'Your Firebase account email must be verified before accessing admin actions.' },
+          403
+        ),
+      };
+    }
+
+    const email = (payload.email || '').toLowerCase();
+    const allowedEmails = getAllowedAdminEmails(env);
+    if (allowedEmails.length > 0 && !allowedEmails.includes(email)) {
+      return {
+        error: jsonResponse(
+          { error: `Account ${payload.email || 'unknown'} is not authorized as a Green Pearl administrator.` },
+          403
+        ),
+      };
+    }
+
+    return {
+      adminUser: {
+        uid: payload.sub,
+        email: payload.email || '',
+        name: payload.name || '',
+      },
+    };
+  } catch {
+    return {
+      error: jsonResponse(
+        { error: 'Invalid or expired Firebase session. Please sign in again.' },
+        401
+      ),
+    };
+  }
+}
+
+function getR2Config(env) {
+  const accountId = (env.R2_ACCOUNT_ID || '').trim();
+  const accessKeyId = (env.R2_ACCESS_KEY_ID || '').trim();
+  const secretAccessKey = (env.R2_SECRET_ACCESS_KEY || '').trim();
+  const bucketName = (env.R2_BUCKET_NAME || '').trim();
+  const publicUrl = (env.R2_PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  const explicitEndpoint = (env.R2_ENDPOINT || '').trim().replace(/\/+$/, '');
+  const endpoint =
+    explicitEndpoint || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '');
+
+  return {
+    accountId,
+    accessKeyId,
+    secretAccessKey,
+    bucketName,
+    publicUrl,
+    endpoint,
+    hasBinding: Boolean(env.R2_BUCKET),
+  };
+}
+
+function getR2Status(env) {
+  const cfg = getR2Config(env);
+  if (cfg.hasBinding) {
+    return {
+      configured: true,
+      missing: [],
+      bucket: cfg.bucketName || 'R2_BUCKET',
+      publicUrl: cfg.publicUrl || null,
+      servingMode: cfg.publicUrl ? 'r2-public-url' : 'r2-server-proxy',
+    };
+  }
+  const missing = [];
+  if (!cfg.endpoint) missing.push('R2_ACCOUNT_ID');
+  if (!cfg.accessKeyId) missing.push('R2_ACCESS_KEY_ID');
+  if (!cfg.secretAccessKey) missing.push('R2_SECRET_ACCESS_KEY');
+  if (!cfg.bucketName) missing.push('R2_BUCKET_NAME');
+
+  return {
+    configured: missing.length === 0,
+    missing,
+    bucket: cfg.bucketName || null,
+    publicUrl: cfg.publicUrl || null,
+    servingMode: cfg.publicUrl ? 'r2-public-url' : 'r2-server-proxy',
+  };
+}
+
+function getR2PublicUrl(env, key) {
+  const cfg = getR2Config(env);
+  const cleanKey = String(key || '').replace(/^\/+/, '');
+  if (cfg.publicUrl) {
+    return `${cfg.publicUrl}/${cleanKey}`;
+  }
+  return `/media/r2/${cleanKey}`;
+}
+
+function validateR2MediaKey(key) {
+  if (!key || typeof key !== 'string') {
+    throw new Error('Invalid Cloudflare R2 object key.');
+  }
+  const normalized = key.replace(/^\/+/, '');
+  if (
+    normalized.includes('..') ||
+    normalized.includes('\\') ||
+    normalized.includes('\0') ||
+    !normalized.startsWith(KEY_PREFIX)
+  ) {
+    throw new Error('Object key is outside allowed media prefix.');
+  }
+  return normalized;
+}
+
+function extractKeyFromUrl(env, url) {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (trimmed.startsWith('/media/r2/')) {
+    const candidate = trimmed.slice('/media/r2/'.length).split('?')[0];
+    try {
+      return validateR2MediaKey(candidate);
+    } catch {
+      return null;
+    }
+  }
+  const cfg = getR2Config(env);
+  if (cfg.publicUrl && trimmed.startsWith(`${cfg.publicUrl}/`)) {
+    const candidate = trimmed.slice(cfg.publicUrl.length + 1).split('?')[0];
+    try {
+      return validateR2MediaKey(candidate);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function encodeS3Path(rawPath) {
+  return rawPath
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+}
+
+async function r2S3Request(env, { method = 'GET', objectKey = '', query = {}, body = null, headers = {} }) {
+  const cfg = getR2Config(env);
+  if (!cfg.endpoint || !cfg.accessKeyId || !cfg.secretAccessKey || !cfg.bucketName) {
+    throw new Error(
+      'Cloudflare R2 is not configured. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME in Cloudflare Worker secrets.'
+    );
+  }
+
+  const endpointUrl = new URL(cfg.endpoint);
+  const basePath = endpointUrl.pathname.replace(/\/+$/, '');
+  const cleanKey = objectKey ? objectKey.replace(/^\/+/, '') : '';
+  const canonicalUri = cleanKey
+    ? `${basePath}/${encodeURIComponent(cfg.bucketName)}/${encodeS3Path(cleanKey)}`
+    : `${basePath}/${encodeURIComponent(cfg.bucketName)}`;
+
+  const queryPairs = Object.entries(query)
+    .filter(([, v]) => v !== undefined && v !== null)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+  const canonicalQuery = queryPairs.join('&');
+
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+  const payloadHash = body ? await sha256Hex(body) : await sha256Hex('');
+
+  const lowerHeaders = {};
+  for (const [k, v] of Object.entries(headers)) {
+    lowerHeaders[k.toLowerCase()] = String(v).trim();
+  }
+  lowerHeaders.host = endpointUrl.host;
+  lowerHeaders['x-amz-date'] = amzDate;
+  lowerHeaders['x-amz-content-sha256'] = payloadHash;
+
+  const sortedHeaderKeys = Object.keys(lowerHeaders).sort();
+  const canonicalHeaders = sortedHeaderKeys.map((k) => `${k}:${lowerHeaders[k]}\n`).join('');
+  const signedHeaders = sortedHeaderKeys.join(';');
+
+  const canonicalRequest = [
+    method.toUpperCase(),
+    canonicalUri,
+    canonicalQuery,
+    canonicalHeaders,
+    signedHeaders,
+    payloadHash,
+  ].join('\n');
+
+  const credentialScope = `${dateStamp}/auto/s3/aws4_request`;
+  const stringToSign = [
+    'AWS4-HMAC-SHA256',
+    amzDate,
+    credentialScope,
+    await sha256Hex(canonicalRequest),
+  ].join('\n');
+
+  const kDate = await hmacSha256(`AWS4${cfg.secretAccessKey}`, dateStamp);
+  const kRegion = await hmacSha256(kDate, 'auto');
+  const kService = await hmacSha256(kRegion, 's3');
+  const kSigning = await hmacSha256(kService, 'aws4_request');
+  const signature = toHex(await hmacSha256(kSigning, stringToSign));
+
+  const authorization = `AWS4-HMAC-SHA256 Credential=${cfg.accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+  const targetUrl = `${endpointUrl.origin}${canonicalUri}${canonicalQuery ? `?${canonicalQuery}` : ''}`;
+
+  return fetch(targetUrl, {
+    method: method.toUpperCase(),
+    headers: {
+      ...lowerHeaders,
+      authorization,
+    },
+    body: body || undefined,
+  });
+}
+
+function unescapeXml(str) {
+  return String(str || '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+function parseListObjectsXml(xmlText) {
+  const items = [];
+  const blockRegex = /<Contents>([\s\S]*?)<\/Contents>/g;
+  let match;
+  while ((match = blockRegex.exec(xmlText)) !== null) {
+    const block = match[1];
+    const keyMatch = block.match(/<Key>([\s\S]*?)<\/Key>/);
+    if (!keyMatch) continue;
+    const key = unescapeXml(keyMatch[1]);
+    if (!key || key.endsWith('/')) continue;
+    const sizeMatch = block.match(/<Size>(\d+)<\/Size>/);
+    const modMatch = block.match(/<LastModified>([\s\S]*?)<\/LastModified>/);
+    items.push({
+      key,
+      size: sizeMatch ? Number(sizeMatch[1]) : 0,
+      lastModified: modMatch ? unescapeXml(modMatch[1]) : new Date().toISOString(),
+    });
+  }
+  return items;
+}
+
+async function r2ListObjects(env) {
+  if (env.R2_BUCKET) {
+    const listed = await env.R2_BUCKET.list({ prefix: KEY_PREFIX, limit: 500 });
+    return (listed.objects || [])
+      .filter((obj) => obj.key && !obj.key.endsWith('/'))
+      .map((obj) => ({
+        key: obj.key,
+        filename: obj.key.split('/').pop(),
+        url: getR2PublicUrl(env, obj.key),
+        size: obj.size || 0,
+        storage: 'r2',
+        createdAt: obj.uploaded ? obj.uploaded.toISOString() : new Date().toISOString(),
+      }))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+
+  if (!getR2Status(env).configured) return [];
+  const resp = await r2S3Request(env, {
+    method: 'GET',
+    query: { 'list-type': '2', prefix: KEY_PREFIX, 'max-keys': '500' },
+  });
+  if (!resp.ok) {
+    throw new Error(`R2 list failed (${resp.status})`);
+  }
+  const xml = await resp.text();
+  return parseListObjectsXml(xml)
+    .map((obj) => ({
+      key: obj.key,
+      filename: obj.key.split('/').pop(),
+      url: getR2PublicUrl(env, obj.key),
+      size: obj.size,
+      storage: 'r2',
+      createdAt: obj.lastModified,
+    }))
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+async function r2GetRawObject(env, key) {
+  if (env.R2_BUCKET) {
+    const obj = await env.R2_BUCKET.get(key);
+    if (!obj) return null;
+    return {
+      body: obj.body,
+      contentType: obj.httpMetadata?.contentType || 'application/octet-stream',
+      cacheControl: obj.httpMetadata?.cacheControl || 'public, max-age=31536000, immutable',
+      etag: obj.httpEtag || '',
+      contentLength: obj.size,
+    };
+  }
+  const resp = await r2S3Request(env, { method: 'GET', objectKey: key });
+  if (resp.status === 404) return null;
+  if (!resp.ok) {
+    throw new Error(`R2 read failed (${resp.status})`);
+  }
+  return {
+    body: resp.body,
+    contentType: resp.headers.get('content-type') || 'application/octet-stream',
+    cacheControl: resp.headers.get('cache-control') || 'public, max-age=31536000, immutable',
+    etag: resp.headers.get('etag') || '',
+    contentLength: resp.headers.get('content-length') || '',
+  };
+}
+
+async function r2PutRawObject(env, key, bodyBytes, contentType, cacheControl) {
+  if (env.R2_BUCKET) {
+    await env.R2_BUCKET.put(key, bodyBytes, {
+      httpMetadata: { contentType, cacheControl },
+    });
+    return;
+  }
+  const resp = await r2S3Request(env, {
+    method: 'PUT',
+    objectKey: key,
+    body: bodyBytes,
+    headers: {
+      'content-type': contentType,
+      'cache-control': cacheControl,
+    },
+  });
+  if (!resp.ok) {
+    throw new Error(`R2 upload failed (${resp.status})`);
+  }
+}
+
+async function r2DeleteRawObject(env, key) {
+  if (env.R2_BUCKET) {
+    await env.R2_BUCKET.delete(key);
+    return;
+  }
+  const resp = await r2S3Request(env, { method: 'DELETE', objectKey: key });
+  if (!resp.ok && resp.status !== 204 && resp.status !== 404) {
+    throw new Error(`R2 delete failed (${resp.status})`);
+  }
+}
+
+async function loadSiteOverrides(env) {
+  if (!getR2Status(env).configured) {
+    return memoryState;
+  }
+  try {
+    const obj = await r2GetRawObject(env, MANIFEST_OBJECT_KEY);
+    if (!obj) return { slots: {}, customGallery: [] };
+    const text = await new Response(obj.body).text();
+    const parsed = JSON.parse(text);
+    const state = {
+      slots: parsed && typeof parsed.slots === 'object' && parsed.slots ? parsed.slots : {},
+      customGallery: Array.isArray(parsed?.customGallery) ? parsed.customGallery : [],
+    };
+    memoryState = state;
+    return state;
+  } catch {
+    return memoryState;
+  }
+}
+
+async function saveSiteOverrides(env, state) {
+  memoryState = state;
+  if (!getR2Status(env).configured) {
+    return;
+  }
+  const bytes = textEncoder.encode(JSON.stringify(state));
+  await r2PutRawObject(
+    env,
+    MANIFEST_OBJECT_KEY,
+    bytes,
+    'application/json; charset=utf-8',
+    'no-store'
+  );
+}
+
+function validateSlotId(slotId) {
+  if (!slotId || typeof slotId !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(slotId)) {
+    throw new Error('Invalid image slot identifier.');
+  }
+  return slotId;
+}
+
+function validateImageUrl(url) {
+  const trimmed = String(url || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      throw new Error('Only http(s) or relative image URLs are allowed.');
+    }
+    return trimmed;
+  } catch {
+    throw new Error('Please enter a valid image URL starting with https://, http://, or /.');
+  }
+}
+
+function buildMergedPages(env, state) {
+  return PAGES_MANIFEST.map((page) => {
+    const sections = page.sections.map((sec) => {
+      const mergedSlots = sec.slots.map((slot) => {
+        const key = `${page.id}:${slot.slotId}`;
+        const ov = state.slots[key];
+        if (!ov) {
+          const r2Key = extractKeyFromUrl(env, slot.src);
+          return { ...slot, r2Key, storage: r2Key ? 'r2' : 'external' };
+        }
+        const src = ov.deleted ? ov.prevSrc || slot.src : ov.src ?? slot.src;
+        const r2Key = extractKeyFromUrl(env, src);
+        return {
+          ...slot,
+          src,
+          alt: ov.alt ?? slot.alt,
+          caption: ov.caption ?? slot.caption,
+          deleted: Boolean(ov.deleted),
+          r2Key,
+          storage: r2Key ? 'r2' : 'external',
+          isModified: Boolean(slot.defaultSrc && (ov.deleted || src !== slot.defaultSrc)),
+        };
+      });
+
+      if (sec.id === 'gallery') {
+        const customForPage = state.customGallery.filter((item) => item.pageId === page.id);
+        for (const item of [...customForPage].reverse()) {
+          const r2Key = extractKeyFromUrl(env, item.src);
+          mergedSlots.unshift({
+            slotId: item.slotId,
+            pageId: page.id,
+            sectionId: 'gallery',
+            sectionName: 'Photo Gallery',
+            label: item.caption || item.alt || 'Gallery image',
+            caption: item.caption || '',
+            category: item.category || '',
+            src: item.src,
+            alt: item.alt || '',
+            r2Key,
+            storage: r2Key ? 'r2' : 'external',
+            deleted: false,
+            customAdded: true,
+            defaultSrc: null,
+            isModified: true,
+          });
+        }
+      }
+
+      return { ...sec, slots: mergedSlots };
+    });
+
+    const allSlots = sections.flatMap((s) => s.slots);
+    return {
+      ...page,
+      sections,
+      totalImages: allSlots.length,
+      activeImages: allSlots.filter((s) => !s.deleted).length,
+      deletedImages: allSlots.filter((s) => s.deleted).length,
+    };
+  });
+}
+
+function findSlotInPages(pages, pageId, slotId) {
+  const page = pages.find((p) => p.id === pageId);
+  if (!page) return null;
+  return page.sections.flatMap((s) => s.slots).find((s) => s.slotId === slotId) || null;
+}
+
+function transformHtmlWithOverrides(response, pageId, state) {
+  const customItems = state.customGallery.filter((c) => c.pageId === pageId && !c.deleted);
+  const pageSlotPrefix = `${pageId}:`;
+  const hasAnyOverride =
+    customItems.length > 0 ||
+    Object.keys(state.slots).some((k) => k.startsWith(pageSlotPrefix));
+
+  if (!hasAnyOverride) {
+    const out = new Response(response.body, response);
+    out.headers.set('Cache-Control', 'no-cache');
+    return out;
+  }
+
+  const rewriter = new HTMLRewriter()
+    .on('img[data-slot]', {
+      element(el) {
+        const slotId = el.getAttribute('data-slot');
+        const ov = state.slots[`${pageId}:${slotId}`];
+        if (!ov) return;
+        if (ov.deleted) {
+          if (ov.prevSrc) el.setAttribute('data-prev-src', ov.prevSrc);
+          el.setAttribute('data-gp-deleted', 'true');
+          el.setAttribute('src', '');
+          el.setAttribute('hidden', 'hidden');
+        } else {
+          if (ov.src) el.setAttribute('src', ov.src);
+          if (typeof ov.alt === 'string') el.setAttribute('alt', ov.alt);
+          el.removeAttribute('data-gp-deleted');
+          el.removeAttribute('data-prev-src');
+          el.removeAttribute('hidden');
+        }
+      },
+    })
+    .on('figure.g-item[data-fig-slot]', {
+      element(el) {
+        const slotId = el.getAttribute('data-fig-slot');
+        const ov = state.slots[`${pageId}:${slotId}`];
+        if (!ov) return;
+        if (ov.deleted) {
+          el.setAttribute('hidden', 'hidden');
+        } else {
+          el.removeAttribute('hidden');
+        }
+      },
+    })
+    .on('figcaption[data-cap-slot]', {
+      element(el) {
+        const slotId = el.getAttribute('data-cap-slot');
+        const ov = state.slots[`${pageId}:${slotId}`];
+        if (ov && !ov.deleted && typeof ov.caption === 'string' && ov.caption.trim()) {
+          el.setInnerContent(ov.caption.trim());
+        }
+      },
+    });
+
+  if (customItems.length > 0) {
+    rewriter.on('#galleryGrid', {
+      element(el) {
+        const markup = customItems
+          .map((item) => {
+            const catAttr = pageId === 'gallery' ? ` data-gcat="${escapeHtml(item.category || 'beach')}"` : '';
+            return `<figure class="g-item reveal visible" data-gp-custom="true"${catAttr}><img loading="lazy" decoding="async" data-slot="${escapeHtml(item.slotId)}" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || item.caption || 'Green Pearl gallery image')}"><figcaption>${escapeHtml(item.caption || '✨ Sri Lanka Moment')}</figcaption></figure>`;
+          })
+          .join('');
+        el.prepend(markup, { html: true });
+      },
+    });
+  }
+
+  const transformed = rewriter.transform(response);
+  transformed.headers.set('Cache-Control', 'no-cache');
+  return transformed;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+    const method = request.method.toUpperCase();
+
+    // 1. Public inquiries & newsletter endpoints
+    if (pathname === '/api/inquiries' && method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const { name, email } = body || {};
+      if (!name || typeof name !== 'string' || name.trim().length < 2) {
+        return jsonResponse({ error: 'Please enter your full name.' }, 400);
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || typeof email !== 'string' || !emailRegex.test(email.trim())) {
+        return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+      }
+      const randBytes = new Uint8Array(3);
+      crypto.getRandomValues(randBytes);
+      const ref = `GP-${toHex(randBytes).toUpperCase()}`;
+      return jsonResponse(
+        {
+          ok: true,
+          reference: ref,
+          message: `Thank you! Reference ${ref} received. Our Colombo team will reply within 24 hours.`,
+        },
+        201
+      );
+    }
+
+    if (pathname === '/api/newsletter' && method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const email = body?.email;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || typeof email !== 'string' || !emailRegex.test(email.trim())) {
+        return jsonResponse({ error: 'Please enter a valid email address.' }, 400);
+      }
+      return jsonResponse({ ok: true, email: email.trim() }, 201);
+    }
+
+    // 2. Public Firebase client config + R2 readiness
+    if (pathname === '/api/admin/firebase-config' && method === 'GET') {
+      const apiKey = (env.FIREBASE_API_KEY || '').trim();
+      return jsonResponse({
+        config: {
+          apiKey,
+          authDomain: (env.FIREBASE_AUTH_DOMAIN || 'silver-booking-rsjh2.firebaseapp.com').trim(),
+          projectId: (env.FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID).trim(),
+          storageBucket: (
+            env.FIREBASE_STORAGE_BUCKET || 'silver-booking-rsjh2.firebasestorage.app'
+          ).trim(),
+          messagingSenderId: (env.FIREBASE_MESSAGING_SENDER_ID || '1044368906250').trim(),
+          appId: (
+            env.FIREBASE_APP_ID || '1:1044368906250:web:1d1c79fcdadb56ab94a7f3'
+          ).trim(),
+          firestoreDatabaseId: (
+            env.FIREBASE_DATABASE_ID || 'ai-studio-41b6d1de-a57d-4b40-af38-694b714cbd73'
+          ).trim(),
+        },
+        authConfigured: Boolean(apiKey),
+        r2Status: getR2Status(env),
+      });
+    }
+
+    // 3. Serve Cloudflare R2 media objects (/media/r2/*)
+    if (pathname.startsWith('/media/r2/')) {
+      if (method !== 'GET' && method !== 'HEAD') {
+        return new Response(null, { status: 405 });
+      }
+      try {
+        const rawKey = decodeURIComponent(pathname.slice('/media/r2/'.length));
+        const key = validateR2MediaKey(rawKey);
+        const obj = await r2GetRawObject(env, key);
+        if (!obj) {
+          return jsonResponse({ error: 'Image not found in Cloudflare R2.' }, 404);
+        }
+        const headers = new Headers({
+          'Content-Type': obj.contentType,
+          'Cache-Control': obj.cacheControl,
+          'X-Content-Type-Options': 'nosniff',
+        });
+        if (obj.contentType === 'image/svg+xml') {
+          headers.set('Content-Security-Policy', "sandbox; default-src 'none';");
+        }
+        if (obj.etag) headers.set('ETag', obj.etag);
+        if (obj.contentLength) headers.set('Content-Length', String(obj.contentLength));
+        return new Response(method === 'HEAD' ? null : obj.body, { status: 200, headers });
+      } catch (err) {
+        return jsonResponse(
+          { error: err.message || 'Unable to load image from Cloudflare R2.' },
+          400
+        );
+      }
+    }
+
+    // 4. Protected Admin API routes
+    if (pathname.startsWith('/api/admin/')) {
+      const authResult = await verifyFirebaseAdmin(request, env);
+      if (authResult.error) return authResult.error;
+      const adminUser = authResult.adminUser;
+
+      try {
+        const state = await loadSiteOverrides(env);
+
+        if (pathname === '/api/admin/pages' && method === 'GET') {
+          const pages = buildMergedPages(env, state);
+          let uploads = [];
+          let r2Error = null;
+          if (getR2Status(env).configured) {
+            try {
+              uploads = await r2ListObjects(env);
+            } catch (err) {
+              r2Error = err.message;
+            }
+          }
+          return jsonResponse({
+            pages,
+            uploads,
+            r2Status: { ...getR2Status(env), error: r2Error },
+            adminUser,
+          });
+        }
+
+        if (pathname === '/api/admin/upload' && method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          const { filename, mimeType, dataBase64, pageId, slotId, alt, caption } = body || {};
+          if (!dataBase64 || !mimeType) {
+            return jsonResponse({ error: 'Missing image file data.' }, 400);
+          }
+          const ext = ALLOWED_IMAGE_TYPES[mimeType];
+          if (!ext) {
+            return jsonResponse(
+              { error: 'Unsupported image format. Please upload JPG, PNG, WebP, GIF, or SVG.' },
+              400
+            );
+          }
+          const base64Clean = String(dataBase64).replace(
+            /^data:image\/[a-zA-Z0-9+.-]+;base64,/,
+            ''
+          );
+          const bytes = base64ToUint8Array(base64Clean);
+          if (!bytes.length || bytes.length > 10 * 1024 * 1024) {
+            return jsonResponse({ error: 'Image file must be non-empty and under 10 MB.' }, 400);
+          }
+
+          const rawBase = String(filename || 'image').split(/[\\/]/).pop() || 'image';
+          const noExt = rawBase.replace(/\.[^.]+$/, '');
+          const cleanSlug =
+            noExt
+              .toLowerCase()
+              .replace(/[^a-z0-9_-]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 40) || 'image';
+          const storedName = `${Date.now()}-${cleanSlug}${ext}`;
+          const key = `${KEY_PREFIX}${storedName}`;
+
+          await r2PutRawObject(
+            env,
+            key,
+            bytes,
+            mimeType,
+            'public, max-age=31536000, immutable'
+          );
+
+          const file = {
+            key,
+            filename: storedName,
+            url: getR2PublicUrl(env, key),
+            size: bytes.length,
+            mimeType,
+            storage: 'r2',
+            createdAt: new Date().toISOString(),
+          };
+
+          let updatedSlot = null;
+          if (pageId && slotId) {
+            validateSlotId(slotId);
+            const ovKey = `${pageId}:${slotId}`;
+            state.slots[ovKey] = {
+              ...(state.slots[ovKey] || {}),
+              src: file.url,
+              alt: typeof alt === 'string' ? alt.trim() : state.slots[ovKey]?.alt,
+              caption:
+                typeof caption === 'string' && caption.trim()
+                  ? caption.trim()
+                  : state.slots[ovKey]?.caption,
+              deleted: false,
+            };
+            await saveSiteOverrides(env, state);
+            updatedSlot = findSlotInPages(buildMergedPages(env, state), pageId, slotId);
+          }
+
+          return jsonResponse({ ok: true, file, updatedSlot }, 201);
+        }
+
+        if (pathname === '/api/admin/uploads' && method === 'GET') {
+          const uploads = await r2ListObjects(env);
+          return jsonResponse({ uploads, r2Status: getR2Status(env) });
+        }
+
+        if (
+          (pathname === '/api/admin/uploads' || pathname.startsWith('/api/admin/uploads/')) &&
+          method === 'DELETE'
+        ) {
+          let rawKey = '';
+          if (pathname === '/api/admin/uploads') {
+            const body = await request.json().catch(() => ({}));
+            rawKey = (url.searchParams.get('key') || body?.key || '').toString();
+          } else {
+            const safeName = decodeURIComponent(pathname.slice('/api/admin/uploads/'.length))
+              .split('/')
+              .pop();
+            rawKey = `${KEY_PREFIX}${safeName || ''}`;
+          }
+          const key = validateR2MediaKey(rawKey);
+          await r2DeleteRawObject(env, key);
+
+          const targetUrl = getR2PublicUrl(env, key);
+          const detachedSlots = [];
+          const currentPages = buildMergedPages(env, state);
+
+          for (const page of currentPages) {
+            for (const sec of page.sections) {
+              for (const slot of sec.slots) {
+                if (slot.r2Key === key || slot.src === targetUrl) {
+                  if (slot.customAdded) {
+                    state.customGallery = state.customGallery.filter(
+                      (c) => !(c.pageId === page.id && c.slotId === slot.slotId)
+                    );
+                    detachedSlots.push({
+                      pageId: page.id,
+                      slotId: slot.slotId,
+                      removedPermanently: true,
+                      slot: null,
+                    });
+                  } else {
+                    state.slots[`${page.id}:${slot.slotId}`] = {
+                      ...(state.slots[`${page.id}:${slot.slotId}`] || {}),
+                      deleted: true,
+                      prevSrc: slot.src,
+                    };
+                    detachedSlots.push({
+                      pageId: page.id,
+                      slotId: slot.slotId,
+                      removedPermanently: false,
+                      slot: null,
+                    });
+                  }
+                }
+              }
+            }
+          }
+
+          await saveSiteOverrides(env, state);
+          const updatedPages = buildMergedPages(env, state);
+          for (const item of detachedSlots) {
+            if (!item.removedPermanently) {
+              item.slot = findSlotInPages(updatedPages, item.pageId, item.slotId);
+            }
+          }
+          return jsonResponse({ ok: true, key, detachedSlots });
+        }
+
+        const restoreMatch = pathname.match(/^\/api\/admin\/slots\/([^/]+)\/([^/]+)\/restore$/);
+        if (restoreMatch && method === 'POST') {
+          const [, pageId, slotId] = restoreMatch.map(decodeURIComponent);
+          validateSlotId(slotId);
+          delete state.slots[`${pageId}:${slotId}`];
+          await saveSiteOverrides(env, state);
+          const slot = findSlotInPages(buildMergedPages(env, state), pageId, slotId);
+          return jsonResponse({ ok: true, slot });
+        }
+
+        const slotMatch = pathname.match(/^\/api\/admin\/slots\/([^/]+)\/([^/]+)$/);
+        if (slotMatch && method === 'PUT') {
+          const [, pageId, slotId] = slotMatch.map(decodeURIComponent);
+          validateSlotId(slotId);
+          const body = await request.json().catch(() => ({}));
+          const safeSrc =
+            typeof body.src === 'string' && body.src.trim()
+              ? validateImageUrl(body.src)
+              : undefined;
+
+          const customItem = state.customGallery.find(
+            (c) => c.pageId === pageId && c.slotId === slotId
+          );
+          if (customItem) {
+            if (safeSrc) customItem.src = safeSrc;
+            if (typeof body.alt === 'string') customItem.alt = body.alt.trim();
+            if (typeof body.caption === 'string' && body.caption.trim()) {
+              customItem.caption = body.caption.trim();
+            }
+          } else {
+            const ovKey = `${pageId}:${slotId}`;
+            const prev = state.slots[ovKey] || {};
+            state.slots[ovKey] = {
+              ...prev,
+              ...(safeSrc ? { src: safeSrc, deleted: false } : {}),
+              ...(typeof body.alt === 'string' ? { alt: body.alt.trim() } : {}),
+              ...(typeof body.caption === 'string' && body.caption.trim()
+                ? { caption: body.caption.trim() }
+                : {}),
+            };
+          }
+
+          await saveSiteOverrides(env, state);
+          const slot = findSlotInPages(buildMergedPages(env, state), pageId, slotId);
+          return jsonResponse({ ok: true, slot });
+        }
+
+        if (slotMatch && method === 'DELETE') {
+          const [, pageId, slotId] = slotMatch.map(decodeURIComponent);
+          validateSlotId(slotId);
+          const currentPages = buildMergedPages(env, state);
+          const existingSlot = findSlotInPages(currentPages, pageId, slotId);
+          if (!existingSlot) {
+            return jsonResponse({ error: `Image slot ${slotId} not found on ${pageId}` }, 404);
+          }
+
+          let removedPermanently = false;
+          if (existingSlot.customAdded) {
+            state.customGallery = state.customGallery.filter(
+              (c) => !(c.pageId === pageId && c.slotId === slotId)
+            );
+            removedPermanently = true;
+          } else {
+            state.slots[`${pageId}:${slotId}`] = {
+              ...(state.slots[`${pageId}:${slotId}`] || {}),
+              deleted: true,
+              prevSrc: existingSlot.src,
+            };
+          }
+
+          await saveSiteOverrides(env, state);
+
+          let r2Deleted = false;
+          if (
+            url.searchParams.get('deleteFromR2') === 'true' &&
+            existingSlot.r2Key &&
+            getR2Status(env).configured
+          ) {
+            const nextPages = buildMergedPages(env, state);
+            const stillReferenced = nextPages.some((p) =>
+              p.sections.some((s) =>
+                s.slots.some((sl) => !sl.deleted && sl.r2Key === existingSlot.r2Key)
+              )
+            );
+            if (!stillReferenced) {
+              await r2DeleteRawObject(env, existingSlot.r2Key);
+              r2Deleted = true;
+            }
+          }
+
+          const slot = removedPermanently
+            ? null
+            : findSlotInPages(buildMergedPages(env, state), pageId, slotId);
+          return jsonResponse({ ok: true, removedPermanently, slot, r2Deleted });
+        }
+
+        const galleryMatch = pathname.match(/^\/api\/admin\/pages\/([^/]+)\/gallery$/);
+        if (galleryMatch && method === 'POST') {
+          const pageId = decodeURIComponent(galleryMatch[1]);
+          const page = PAGES_MANIFEST.find((p) => p.id === pageId);
+          if (!page || !page.hasGallery) {
+            return jsonResponse({ error: 'Page does not have a Photo Gallery section.' }, 400);
+          }
+          const body = await request.json().catch(() => ({}));
+          const safeSrc = validateImageUrl(body?.src);
+          if (!safeSrc) {
+            return jsonResponse({ error: 'Image URL or uploaded file is required.' }, 400);
+          }
+          const slotId = `gallery-custom-${Date.now()}`;
+          state.customGallery.push({
+            pageId,
+            slotId,
+            src: safeSrc,
+            alt: (body.alt || body.caption || 'Green Pearl gallery image').trim(),
+            caption: (body.caption || body.alt || '✨ Sri Lanka Moment').trim(),
+            category: (body.category || 'beach').trim(),
+            deleted: false,
+          });
+          await saveSiteOverrides(env, state);
+          const slot = findSlotInPages(buildMergedPages(env, state), pageId, slotId);
+          return jsonResponse({ ok: true, slotId, slot }, 201);
+        }
+
+        if (pathname === '/api/admin/sync' && method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          const records = body?.slots;
+          if (!Array.isArray(records)) {
+            return jsonResponse({ error: 'slots array is required.' }, 400);
+          }
+          let applied = 0;
+          for (const rec of records) {
+            if (!rec || !rec.pageId || !rec.slotId) continue;
+            try {
+              validateSlotId(rec.slotId);
+              if (rec.customAdded && !rec.deleted && rec.src) {
+                const exists = state.customGallery.some(
+                  (c) => c.pageId === rec.pageId && c.slotId === rec.slotId
+                );
+                if (!exists) {
+                  state.customGallery.push({
+                    pageId: rec.pageId,
+                    slotId: rec.slotId,
+                    src: validateImageUrl(rec.src),
+                    alt: rec.alt || '',
+                    caption: rec.caption || '✨ Sri Lanka Moment',
+                    category: rec.category || 'beach',
+                    deleted: false,
+                  });
+                  applied += 1;
+                }
+                continue;
+              }
+              const ovKey = `${rec.pageId}:${rec.slotId}`;
+              if (rec.deleted) {
+                state.slots[ovKey] = {
+                  ...(state.slots[ovKey] || {}),
+                  deleted: true,
+                  prevSrc: rec.src || state.slots[ovKey]?.prevSrc || '',
+                };
+                applied += 1;
+              } else if (rec.src) {
+                state.slots[ovKey] = {
+                  ...(state.slots[ovKey] || {}),
+                  src: validateImageUrl(rec.src),
+                  alt: typeof rec.alt === 'string' ? rec.alt : undefined,
+                  caption: typeof rec.caption === 'string' ? rec.caption : undefined,
+                  deleted: false,
+                };
+                applied += 1;
+              }
+            } catch {
+              // ignore invalid records
+            }
+          }
+          if (applied > 0) {
+            await saveSiteOverrides(env, state);
+          }
+          return jsonResponse({ ok: true, applied });
+        }
+
+        return jsonResponse({ error: 'Admin endpoint not found.' }, 404);
+      } catch (err) {
+        return jsonResponse({ error: err.message || 'Admin request failed.' }, 400);
+      }
+    }
+
+    // 5. HTML Routes (apply R2 overrides for storefront pages) + Static Assets fallback
+    const routeMeta = PAGE_ROUTE_MAP[pathname];
+    if (routeMeta) {
+      const assetUrl = new URL(routeMeta.asset, url.origin);
+      const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      if (!assetResp.ok) return assetResp;
+
+      if (!routeMeta.pageId) {
+        const out = new Response(assetResp.body, assetResp);
+        out.headers.set('Cache-Control', 'no-cache');
+        return out;
+      }
+
+      const state = await loadSiteOverrides(env);
+      return transformHtmlWithOverrides(assetResp, routeMeta.pageId, state);
+    }
+
+    const staticResp = await env.ASSETS.fetch(request);
+    if (staticResp.status !== 404) {
+      return staticResp;
+    }
+
+    const fallbackUrl = new URL('/index.html', url.origin);
+    const fallbackResp = await env.ASSETS.fetch(new Request(fallbackUrl.toString(), request));
+    if (!fallbackResp.ok) return fallbackResp;
+    const state = await loadSiteOverrides(env);
+    return transformHtmlWithOverrides(fallbackResp, 'home', state);
+  },
+};
