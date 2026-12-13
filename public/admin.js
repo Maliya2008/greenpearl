@@ -93,6 +93,13 @@ const els = {
   uploadCancelBtn: document.getElementById('uploadCancelBtn'),
   uploadForm: document.getElementById('uploadForm'),
   uploadFileInput: document.getElementById('uploadFileInput'),
+  uploadLibraryPickerWrap: document.getElementById('uploadLibraryPickerWrap'),
+  uploadLibraryPicker: document.getElementById('uploadLibraryPicker'),
+  uploadUrlField: document.getElementById('uploadUrlField'),
+  uploadUrlInput: document.getElementById('uploadUrlInput'),
+  uploadSubmitBtn: document.getElementById('uploadSubmitBtn'),
+  heroAltField: document.getElementById('heroAltField'),
+  heroAltInput: document.getElementById('heroAltInput'),
   galleryMetaFields: document.getElementById('galleryMetaFields'),
   galleryCategoryField: document.getElementById('galleryCategoryField'),
   galleryCaptionInput: document.getElementById('galleryCaptionInput'),
@@ -465,6 +472,10 @@ function renderPageView() {
     `
       : '';
 
+  const addHeroBtnHtml = page.hasHero
+    ? `<button type="button" class="btn btn-secondary" id="addHeroBtn">+ Add Hero Slide</button>`
+    : '';
+
   const addGalleryBtnHtml = page.hasGallery
     ? `<button type="button" class="btn btn-primary" id="addGalleryBtn">+ Add R2 Photo to Gallery</button>`
     : '';
@@ -476,7 +487,10 @@ function renderPageView() {
         <section class="section-block">
           <div class="section-header">
             <h2 class="section-title">${escapeHtml(sec.name)}</h2>
-            <span class="section-sub">${sec.slots.length} ${sec.slots.length === 1 ? 'image' : 'images'}</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="section-sub">${sec.slots.length} ${sec.slots.length === 1 ? 'image' : 'images'}</span>
+              ${sec.id === 'hero' ? `<button type="button" class="btn btn-primary btn-sm" data-add-hero-inline>+ Add Hero Slide</button>` : ''}
+            </div>
           </div>
           <div class="slot-grid">
             ${sec.slots.map((slot) => renderSlotCard(slot)).join('')}
@@ -508,6 +522,7 @@ function renderPageView() {
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${addHeroBtnHtml}
         ${addGalleryBtnHtml}
       </div>
     </div>
@@ -521,6 +536,15 @@ function renderPageView() {
       renderTopbar();
       renderPageView();
     });
+  });
+
+  const addHeroBtn = document.getElementById('addHeroBtn');
+  if (addHeroBtn) {
+    addHeroBtn.addEventListener('click', () => openUploadModal('add-hero'));
+  }
+
+  els.mainContent.querySelectorAll('[data-add-hero-inline]').forEach((btn) => {
+    btn.addEventListener('click', () => openUploadModal('add-hero'));
   });
 
   const addGalleryBtn = document.getElementById('addGalleryBtn');
@@ -905,14 +929,51 @@ els.editRestoreBtn.addEventListener('click', async () => {
   }
 });
 
-// Upload / Add Gallery Modal
+// Upload / Add Hero Slide / Add Gallery Modal
 function openUploadModal(mode = 'library') {
   state.uploadMode = mode;
   els.uploadForm.reset();
   const isGallery = mode === 'add-gallery';
-  els.uploadModalTitle.textContent = isGallery ? 'Add Cloudflare R2 Photo to Gallery' : 'Upload Image to Cloudflare R2';
+  const isHero = mode === 'add-hero';
+  els.uploadModalTitle.textContent = isHero
+    ? 'Add Hero Slide Image'
+    : isGallery
+    ? 'Add Cloudflare R2 Photo to Gallery'
+    : 'Upload Image to Cloudflare R2';
+
+  els.uploadSubmitBtn.textContent = isHero
+    ? 'Add Hero Slide'
+    : isGallery
+    ? 'Add to Gallery'
+    : 'Upload to R2';
+
+  els.uploadFileInput.required = mode === 'library';
+  els.uploadUrlField.style.display = isHero || isGallery ? 'grid' : 'none';
+  els.heroAltField.style.display = isHero ? 'grid' : 'none';
   els.galleryMetaFields.style.display = isGallery ? 'grid' : 'none';
   els.galleryCategoryField.style.display = isGallery && state.selectedPageId === 'gallery' ? 'grid' : 'none';
+
+  if ((isHero || isGallery) && state.uploads.length) {
+    els.uploadLibraryPickerWrap.style.display = 'grid';
+    els.uploadLibraryPicker.innerHTML = state.uploads
+      .map(
+        (u) => `
+      <button type="button" class="lib-thumb-btn" data-upload-pick-url="${escapeHtml(u.url)}" title="${escapeHtml(u.filename)}">
+        <img src="${escapeHtml(u.url)}" alt="${escapeHtml(u.filename)}" />
+      </button>
+    `
+      )
+      .join('');
+    els.uploadLibraryPicker.querySelectorAll('[data-upload-pick-url]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        els.uploadUrlInput.value = btn.getAttribute('data-upload-pick-url') || '';
+        els.uploadLibraryPicker.querySelectorAll('.lib-thumb-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+      });
+    });
+  } else {
+    els.uploadLibraryPickerWrap.style.display = 'none';
+  }
+
   els.uploadModal.classList.add('open');
 }
 
@@ -923,16 +984,46 @@ function closeUploadModal() {
 els.uploadForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const file = els.uploadFileInput.files?.[0];
-  if (!file) return;
+  const enteredUrl = els.uploadUrlInput.value.trim();
+
+  if (state.uploadMode === 'library' && !file) {
+    showToast('Please select an image file to upload.');
+    return;
+  }
+  if ((state.uploadMode === 'add-hero' || state.uploadMode === 'add-gallery') && !file && !enteredUrl) {
+    showToast('Upload a file, pick an R2 image, or enter an image URL.');
+    return;
+  }
+
   try {
-    const uploaded = await uploadSingleFile(file);
-    if (state.uploadMode === 'add-gallery') {
+    let imageUrl = enteredUrl;
+    let uploadedFilename = '';
+    if (file) {
+      const uploaded = await uploadSingleFile(file);
+      imageUrl = uploaded.url;
+      uploadedFilename = uploaded.filename;
+    }
+
+    if (state.uploadMode === 'add-hero') {
+      const added = await authFetch(`/api/admin/pages/${state.selectedPageId}/hero`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          src: imageUrl,
+          alt: els.heroAltInput.value.trim() || file?.name || 'Hero slide',
+        }),
+      });
+      if (added.slot) {
+        await saveSlotToFirestore(added.slot);
+      }
+      showToast('Added image to Hero slideshow');
+    } else if (state.uploadMode === 'add-gallery') {
       const added = await authFetch(`/api/admin/pages/${state.selectedPageId}/gallery`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          src: uploaded.url,
-          alt: els.galleryCaptionInput.value.trim() || file.name,
+          src: imageUrl,
+          alt: els.galleryCaptionInput.value.trim() || file?.name || 'Gallery image',
           caption: els.galleryCaptionInput.value.trim() || '🌿 Sri Lanka Moment',
           category: els.galleryCategorySelect.value,
         }),
@@ -940,9 +1031,9 @@ els.uploadForm.addEventListener('submit', async (e) => {
       if (added.slot) {
         await saveSlotToFirestore(added.slot);
       }
-      showToast('Uploaded to R2 & added to gallery');
+      showToast('Added photo to gallery');
     } else {
-      showToast(`Uploaded ${uploaded.filename} to Cloudflare R2`);
+      showToast(`Uploaded ${uploadedFilename} to Cloudflare R2`);
     }
     closeUploadModal();
     await fetchAdminState();
@@ -967,9 +1058,17 @@ function populateAssignSlots(pageId) {
   const page = state.pages.find((p) => p.id === pageId);
   if (!page) return;
   const slots = page.sections.flatMap((s) => s.slots);
-  els.assignSlotSelect.innerHTML = slots
-    .map((s) => `<option value="${escapeHtml(s.slotId)}">${escapeHtml(s.sectionName)} — ${escapeHtml(s.label)}</option>`)
-    .join('');
+  const specialOptions = [];
+  if (page.hasHero) {
+    specialOptions.push('<option value="__ADD_HERO__">+ Add as New Hero Slide (Slideshow)</option>');
+  }
+  if (page.hasGallery) {
+    specialOptions.push('<option value="__ADD_GALLERY__">+ Add as New Gallery Photo</option>');
+  }
+  const existingOptions = slots.map(
+    (s) => `<option value="${escapeHtml(s.slotId)}">${escapeHtml(s.sectionName)} — ${escapeHtml(s.label)}</option>`
+  );
+  els.assignSlotSelect.innerHTML = [...specialOptions, ...existingOptions].join('');
 }
 
 els.assignPageSelect.addEventListener('change', () => {
@@ -982,16 +1081,37 @@ els.assignForm.addEventListener('submit', async (e) => {
   const slotId = els.assignSlotSelect.value;
   if (!pageId || !slotId || !state.assigningUploadUrl) return;
   try {
-    const data = await authFetch(`/api/admin/slots/${pageId}/${slotId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ src: state.assigningUploadUrl }),
-    });
+    let data;
+    if (slotId === '__ADD_HERO__') {
+      data = await authFetch(`/api/admin/pages/${pageId}/hero`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ src: state.assigningUploadUrl }),
+      });
+    } else if (slotId === '__ADD_GALLERY__') {
+      data = await authFetch(`/api/admin/pages/${pageId}/gallery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ src: state.assigningUploadUrl }),
+      });
+    } else {
+      data = await authFetch(`/api/admin/slots/${pageId}/${slotId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ src: state.assigningUploadUrl }),
+      });
+    }
     if (data.slot) {
       await saveSlotToFirestore(data.slot);
     }
     els.assignModal.classList.remove('open');
-    showToast('Assigned R2 image to page slot');
+    showToast(
+      slotId === '__ADD_HERO__'
+        ? 'Added R2 image to Hero slideshow'
+        : slotId === '__ADD_GALLERY__'
+        ? 'Added R2 image to Gallery'
+        : 'Assigned R2 image to page slot'
+    );
     await fetchAdminState();
   } catch (err) {
     showToast(err.message);

@@ -160,7 +160,7 @@
     </div>
   </div>
 
-  <!-- Add Gallery Item / Upload Modal -->
+  <!-- Add Hero / Add Gallery Item / Upload Modal -->
   <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
     <div class="modal">
       <div class="modal-head">
@@ -170,8 +170,23 @@
       <form id="uploadForm">
         <div class="modal-body">
           <div class="field">
-            <label for="uploadFileInput">Select Image File (JPG, PNG, WebP, GIF, SVG — max 10 MB)</label>
-            <input type="file" id="uploadFileInput" accept="image/*" required style="padding-top: 8px;" />
+            <label for="uploadFileInput">Upload Image File to Cloudflare R2 (JPG, PNG, WebP, GIF, SVG — max 10 MB)</label>
+            <input type="file" id="uploadFileInput" accept="image/*" style="padding-top: 8px;" />
+          </div>
+
+          <div class="field" id="uploadLibraryPickerWrap" style="display: none;">
+            <label>Or Pick Existing Image From Cloudflare R2 Library</label>
+            <div class="lib-picker" id="uploadLibraryPicker"></div>
+          </div>
+
+          <div class="field" id="uploadUrlField" style="display: none;">
+            <label for="uploadUrlInput">Or Image URL</label>
+            <input type="text" id="uploadUrlInput" placeholder="https://... or /media/r2/..." />
+          </div>
+
+          <div class="field" id="heroAltField" style="display: none;">
+            <label for="heroAltInput">Slide Alt Text (Accessibility &amp; SEO)</label>
+            <input type="text" id="heroAltInput" placeholder="Sunset over tropical beach in Sri Lanka" />
           </div>
 
           <div class="field" id="galleryMetaFields" style="display: none;">

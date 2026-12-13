@@ -1,4 +1,5 @@
 import { PAGES_MANIFEST } from './lib/pages-manifest.js';
+import firebaseConfig from './firebase-applet-config.json';
 
 const DEFAULT_PROJECT_ID = 'silver-booking-rsjh2';
 const DEFAULT_ADMIN_EMAIL = 'mchethiyabandara@gmail.com';
@@ -55,7 +56,7 @@ const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
 let jwksCache = { keys: [], expiresAt: 0 };
-let memoryState = { slots: {}, customGallery: [] };
+let memoryState = { slots: {}, customGallery: [], customHero: [] };
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -561,12 +562,13 @@ async function loadSiteOverrides(env) {
   }
   try {
     const obj = await r2GetRawObject(env, MANIFEST_OBJECT_KEY);
-    if (!obj) return { slots: {}, customGallery: [] };
+    if (!obj) return { slots: {}, customGallery: [], customHero: [] };
     const text = await new Response(obj.body).text();
     const parsed = JSON.parse(text);
     const state = {
       slots: parsed && typeof parsed.slots === 'object' && parsed.slots ? parsed.slots : {},
       customGallery: Array.isArray(parsed?.customGallery) ? parsed.customGallery : [],
+      customHero: Array.isArray(parsed?.customHero) ? parsed.customHero : [],
     };
     memoryState = state;
     return state;
@@ -636,8 +638,32 @@ function buildMergedPages(env, state) {
         };
       });
 
+      if (sec.id === 'hero') {
+        const customHeroes = (state.customHero || []).filter((item) => item.pageId === page.id);
+        customHeroes.forEach((item, i) => {
+          const r2Key = extractKeyFromUrl(env, item.src);
+          mergedSlots.push({
+            slotId: item.slotId,
+            pageId: page.id,
+            sectionId: 'hero',
+            sectionName: 'Hero Banner',
+            label: item.alt || `Hero Slide ${mergedSlots.length + i + 1}`,
+            caption: '',
+            category: '',
+            src: item.src,
+            alt: item.alt || '',
+            r2Key,
+            storage: r2Key ? 'r2' : 'external',
+            deleted: false,
+            customAdded: true,
+            defaultSrc: null,
+            isModified: true,
+          });
+        });
+      }
+
       if (sec.id === 'gallery') {
-        const customForPage = state.customGallery.filter((item) => item.pageId === page.id);
+        const customForPage = (state.customGallery || []).filter((item) => item.pageId === page.id);
         for (const item of [...customForPage].reverse()) {
           const r2Key = extractKeyFromUrl(env, item.src);
           mergedSlots.unshift({
@@ -681,10 +707,12 @@ function findSlotInPages(pages, pageId, slotId) {
 }
 
 function transformHtmlWithOverrides(response, pageId, state) {
-  const customItems = state.customGallery.filter((c) => c.pageId === pageId && !c.deleted);
+  const customItems = (state.customGallery || []).filter((c) => c.pageId === pageId && !c.deleted);
+  const customHeroItems = (state.customHero || []).filter((c) => c.pageId === pageId && !c.deleted);
   const pageSlotPrefix = `${pageId}:`;
   const hasAnyOverride =
     customItems.length > 0 ||
+    customHeroItems.length > 0 ||
     Object.keys(state.slots).some((k) => k.startsWith(pageSlotPrefix));
 
   if (!hasAnyOverride) {
@@ -749,6 +777,20 @@ function transformHtmlWithOverrides(response, pageId, state) {
     });
   }
 
+  if (customHeroItems.length > 0) {
+    rewriter.on('.hero-bg', {
+      element(el) {
+        const markup = customHeroItems
+          .map(
+            (item) =>
+              `<img decoding="async" data-gp-custom-hero="true" data-slot="${escapeHtml(item.slotId)}" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt || 'Hero slide')}">`
+          )
+          .join('');
+        el.append(markup, { html: true });
+      },
+    });
+  }
+
   const transformed = rewriter.transform(response);
   transformed.headers.set('Cache-Control', 'no-cache');
   return transformed;
@@ -796,21 +838,21 @@ export default {
 
     // 2. Public Firebase client config + R2 readiness
     if (pathname === '/api/admin/firebase-config' && method === 'GET') {
-      const apiKey = (env.FIREBASE_API_KEY || '').trim();
+      const apiKey = (env.FIREBASE_API_KEY || firebaseConfig.apiKey || '').trim();
       return jsonResponse({
         config: {
           apiKey,
-          authDomain: (env.FIREBASE_AUTH_DOMAIN || 'silver-booking-rsjh2.firebaseapp.com').trim(),
-          projectId: (env.FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID).trim(),
+          authDomain: (env.FIREBASE_AUTH_DOMAIN || firebaseConfig.authDomain || 'silver-booking-rsjh2.firebaseapp.com').trim(),
+          projectId: (env.FIREBASE_PROJECT_ID || firebaseConfig.projectId || DEFAULT_PROJECT_ID).trim(),
           storageBucket: (
-            env.FIREBASE_STORAGE_BUCKET || 'silver-booking-rsjh2.firebasestorage.app'
+            env.FIREBASE_STORAGE_BUCKET || firebaseConfig.storageBucket || 'silver-booking-rsjh2.firebasestorage.app'
           ).trim(),
-          messagingSenderId: (env.FIREBASE_MESSAGING_SENDER_ID || '1044368906250').trim(),
+          messagingSenderId: (env.FIREBASE_MESSAGING_SENDER_ID || firebaseConfig.messagingSenderId || '1044368906250').trim(),
           appId: (
-            env.FIREBASE_APP_ID || '1:1044368906250:web:1d1c79fcdadb56ab94a7f3'
+            env.FIREBASE_APP_ID || firebaseConfig.appId || '1:1044368906250:web:1d1c79fcdadb56ab94a7f3'
           ).trim(),
           firestoreDatabaseId: (
-            env.FIREBASE_DATABASE_ID || 'ai-studio-41b6d1de-a57d-4b40-af38-694b714cbd73'
+            env.FIREBASE_DATABASE_ID || firebaseConfig.firestoreDatabaseId || 'ai-studio-41b6d1de-a57d-4b40-af38-694b714cbd73'
           ).trim(),
         },
         authConfigured: Boolean(apiKey),
@@ -980,7 +1022,10 @@ export default {
               for (const slot of sec.slots) {
                 if (slot.r2Key === key || slot.src === targetUrl) {
                   if (slot.customAdded) {
-                    state.customGallery = state.customGallery.filter(
+                    state.customGallery = (state.customGallery || []).filter(
+                      (c) => !(c.pageId === page.id && c.slotId === slot.slotId)
+                    );
+                    state.customHero = (state.customHero || []).filter(
                       (c) => !(c.pageId === page.id && c.slotId === slot.slotId)
                     );
                     detachedSlots.push({
@@ -1037,9 +1082,9 @@ export default {
               ? validateImageUrl(body.src)
               : undefined;
 
-          const customItem = state.customGallery.find(
-            (c) => c.pageId === pageId && c.slotId === slotId
-          );
+          const customItem =
+            (state.customGallery || []).find((c) => c.pageId === pageId && c.slotId === slotId) ||
+            (state.customHero || []).find((c) => c.pageId === pageId && c.slotId === slotId);
           if (customItem) {
             if (safeSrc) customItem.src = safeSrc;
             if (typeof body.alt === 'string') customItem.alt = body.alt.trim();
@@ -1075,7 +1120,10 @@ export default {
 
           let removedPermanently = false;
           if (existingSlot.customAdded) {
-            state.customGallery = state.customGallery.filter(
+            state.customGallery = (state.customGallery || []).filter(
+              (c) => !(c.pageId === pageId && c.slotId === slotId)
+            );
+            state.customHero = (state.customHero || []).filter(
               (c) => !(c.pageId === pageId && c.slotId === slotId)
             );
             removedPermanently = true;
@@ -1140,6 +1188,32 @@ export default {
           return jsonResponse({ ok: true, slotId, slot }, 201);
         }
 
+        const heroMatch = pathname.match(/^\/api\/admin\/pages\/([^/]+)\/hero$/);
+        if (heroMatch && method === 'POST') {
+          const pageId = decodeURIComponent(heroMatch[1]);
+          const page = PAGES_MANIFEST.find((p) => p.id === pageId);
+          if (!page || !page.hasHero) {
+            return jsonResponse({ error: 'Page does not have a Hero Banner section.' }, 400);
+          }
+          const body = await request.json().catch(() => ({}));
+          const safeSrc = validateImageUrl(body?.src);
+          if (!safeSrc) {
+            return jsonResponse({ error: 'Image URL or uploaded file is required.' }, 400);
+          }
+          const slotId = `hero-custom-${Date.now()}`;
+          if (!Array.isArray(state.customHero)) state.customHero = [];
+          state.customHero.push({
+            pageId,
+            slotId,
+            src: safeSrc,
+            alt: (body.alt || `${page.title} hero slide`).trim(),
+            deleted: false,
+          });
+          await saveSiteOverrides(env, state);
+          const slot = findSlotInPages(buildMergedPages(env, state), pageId, slotId);
+          return jsonResponse({ ok: true, slotId, slot }, 201);
+        }
+
         if (pathname === '/api/admin/sync' && method === 'POST') {
           const body = await request.json().catch(() => ({}));
           const records = body?.slots;
@@ -1152,20 +1226,38 @@ export default {
             try {
               validateSlotId(rec.slotId);
               if (rec.customAdded && !rec.deleted && rec.src) {
-                const exists = state.customGallery.some(
-                  (c) => c.pageId === rec.pageId && c.slotId === rec.slotId
-                );
-                if (!exists) {
-                  state.customGallery.push({
-                    pageId: rec.pageId,
-                    slotId: rec.slotId,
-                    src: validateImageUrl(rec.src),
-                    alt: rec.alt || '',
-                    caption: rec.caption || '✨ Sri Lanka Moment',
-                    category: rec.category || 'beach',
-                    deleted: false,
-                  });
-                  applied += 1;
+                if (rec.sectionId === 'hero' || String(rec.slotId).startsWith('hero-custom-')) {
+                  if (!Array.isArray(state.customHero)) state.customHero = [];
+                  const exists = state.customHero.some(
+                    (c) => c.pageId === rec.pageId && c.slotId === rec.slotId
+                  );
+                  if (!exists) {
+                    state.customHero.push({
+                      pageId: rec.pageId,
+                      slotId: rec.slotId,
+                      src: validateImageUrl(rec.src),
+                      alt: rec.alt || 'Hero slide',
+                      deleted: false,
+                    });
+                    applied += 1;
+                  }
+                } else {
+                  if (!Array.isArray(state.customGallery)) state.customGallery = [];
+                  const exists = state.customGallery.some(
+                    (c) => c.pageId === rec.pageId && c.slotId === rec.slotId
+                  );
+                  if (!exists) {
+                    state.customGallery.push({
+                      pageId: rec.pageId,
+                      slotId: rec.slotId,
+                      src: validateImageUrl(rec.src),
+                      alt: rec.alt || '',
+                      caption: rec.caption || '✨ Sri Lanka Moment',
+                      category: rec.category || 'beach',
+                      deleted: false,
+                    });
+                    applied += 1;
+                  }
                 }
                 continue;
               }

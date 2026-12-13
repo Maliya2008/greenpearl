@@ -72,17 +72,23 @@ app.post('/api/newsletter', (req, res) => {
 
 // Public Firebase client configuration + storage readiness for /admin login
 app.get('/api/admin/firebase-config', (_req, res) => {
-  const apiKey = (process.env.FIREBASE_API_KEY || '').trim();
+  let fileConfig = {};
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8');
+    fileConfig = JSON.parse(raw);
+  } catch (e) {}
+
+  const apiKey = (process.env.FIREBASE_API_KEY || fileConfig.apiKey || '').trim();
   res.json({
     config: {
       apiKey,
-      authDomain: (process.env.FIREBASE_AUTH_DOMAIN || 'silver-booking-rsjh2.firebaseapp.com').trim(),
-      projectId: (process.env.FIREBASE_PROJECT_ID || 'silver-booking-rsjh2').trim(),
-      storageBucket: (process.env.FIREBASE_STORAGE_BUCKET || 'silver-booking-rsjh2.firebasestorage.app').trim(),
-      messagingSenderId: (process.env.FIREBASE_MESSAGING_SENDER_ID || '1044368906250').trim(),
-      appId: (process.env.FIREBASE_APP_ID || '1:1044368906250:web:1d1c79fcdadb56ab94a7f3').trim(),
+      authDomain: (process.env.FIREBASE_AUTH_DOMAIN || fileConfig.authDomain || 'silver-booking-rsjh2.firebaseapp.com').trim(),
+      projectId: (process.env.FIREBASE_PROJECT_ID || fileConfig.projectId || 'silver-booking-rsjh2').trim(),
+      storageBucket: (process.env.FIREBASE_STORAGE_BUCKET || fileConfig.storageBucket || 'silver-booking-rsjh2.firebasestorage.app').trim(),
+      messagingSenderId: (process.env.FIREBASE_MESSAGING_SENDER_ID || fileConfig.messagingSenderId || '1044368906250').trim(),
+      appId: (process.env.FIREBASE_APP_ID || fileConfig.appId || '1:1044368906250:web:1d1c79fcdadb56ab94a7f3').trim(),
       firestoreDatabaseId: (
-        process.env.FIREBASE_DATABASE_ID || 'ai-studio-41b6d1de-a57d-4b40-af38-694b714cbd73'
+        process.env.FIREBASE_DATABASE_ID || fileConfig.firestoreDatabaseId || 'ai-studio-41b6d1de-a57d-4b40-af38-694b714cbd73'
       ).trim(),
     },
     authConfigured: Boolean(apiKey),
@@ -242,6 +248,19 @@ app.post('/api/admin/pages/:pageId/gallery', requireFirebaseAdmin, (req, res) =>
       return res.status(400).json({ error: 'Image URL or uploaded file is required.' });
     }
     const result = mediaManager.addGalleryItem(req.params.pageId, { src, alt, caption, category });
+    return res.status(201).json(result);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/pages/:pageId/hero', requireFirebaseAdmin, (req, res) => {
+  try {
+    const { src, alt } = req.body || {};
+    if (!src || typeof src !== 'string') {
+      return res.status(400).json({ error: 'Image URL or uploaded file is required.' });
+    }
+    const result = mediaManager.addHeroImage(req.params.pageId, { src, alt });
     return res.status(201).json(result);
   } catch (err) {
     return res.status(400).json({ error: err.message });

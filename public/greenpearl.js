@@ -375,11 +375,18 @@ function initAnimations() {
 
   const animatedEls = new WeakSet();
 
-  // 1. Hero image smooth load, Ken Burns zoom & scroll parallax (isolated from overlay)
+  // 1. Hero image(s) smooth load, multi-slide crossfade, Ken Burns zoom & scroll parallax
   const heroSection = document.querySelector('header.hero, header.page-hero');
   const heroBg = heroSection?.querySelector('.hero-bg');
-  const heroImg = heroBg?.querySelector('img');
-  if (heroImg && !heroImg.hasAttribute('hidden') && heroImg.getAttribute('src')) {
+  const heroImgs = Array.from(heroBg?.querySelectorAll('img') || []).filter(
+    (img) =>
+      !img.hasAttribute('hidden') &&
+      img.getAttribute('data-gp-deleted') !== 'true' &&
+      (img.getAttribute('src') || '').trim() !== ''
+  );
+
+  if (heroImgs.length === 1) {
+    const heroImg = heroImgs[0];
     if (!heroImg.complete || heroImg.naturalWidth === 0) {
       gsap.set(heroImg, { opacity: 0 });
       const revealHeroImg = () => {
@@ -402,24 +409,96 @@ function initAnimations() {
           force3D: true,
         }
       );
-
-      if (heroBg) {
-        gsap.fromTo(
-          heroBg,
-          { yPercent: 0 },
-          {
-            yPercent: 12,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: heroSection,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: true,
-            },
-          }
-        );
-      }
     }
+  } else if (heroImgs.length > 1) {
+    let activeSlide = 0;
+    let slideTimer = null;
+
+    heroImgs.forEach((img, idx) => {
+      gsap.set(img, {
+        opacity: idx === 0 ? 1 : 0,
+        zIndex: idx === 0 ? 1 : 0,
+        scale: 1.02,
+        force3D: true,
+      });
+    });
+
+    if (!heroImgs[0].complete || heroImgs[0].naturalWidth === 0) {
+      gsap.set(heroImgs[0], { opacity: 0 });
+      const revealFirst = () => gsap.to(heroImgs[0], { opacity: 1, duration: 0.5, ease: 'power2.out' });
+      heroImgs[0].addEventListener('load', revealFirst, { once: true });
+      heroImgs[0].addEventListener('error', revealFirst, { once: true });
+    }
+
+    const startKenBurns = (img) => {
+      if (prefersReduced) return;
+      gsap.killTweensOf(img, 'scale');
+      gsap.fromTo(img, { scale: 1.02 }, { scale: 1.09, duration: 7, ease: 'sine.inOut', force3D: true });
+    };
+    startKenBurns(heroImgs[0]);
+
+    const dotsWrap = document.createElement('div');
+    dotsWrap.className = 'hero-dots';
+    dotsWrap.setAttribute('aria-label', 'Hero slide controls');
+    const dots = heroImgs.map((_, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `hero-dot${idx === 0 ? ' active' : ''}`;
+      btn.setAttribute('aria-label', `Hero image ${idx + 1}`);
+      btn.addEventListener('click', () => goToSlide(idx));
+      dotsWrap.appendChild(btn);
+      return btn;
+    });
+    heroSection.appendChild(dotsWrap);
+
+    function goToSlide(nextIdx) {
+      const targetIdx = (nextIdx + heroImgs.length) % heroImgs.length;
+      if (targetIdx === activeSlide) return;
+      const prevImg = heroImgs[activeSlide];
+      const nextImg = heroImgs[targetIdx];
+
+      const performSwap = () => {
+        gsap.set(nextImg, { zIndex: 1, opacity: 0 });
+        gsap.set(prevImg, { zIndex: 0 });
+        startKenBurns(nextImg);
+        gsap.to(nextImg, { opacity: 1, duration: prefersReduced ? 0.35 : 1.2, ease: 'power2.inOut' });
+        gsap.to(prevImg, { opacity: 0, duration: prefersReduced ? 0.35 : 1.2, ease: 'power2.inOut' });
+        dots[activeSlide]?.classList.remove('active');
+        dots[targetIdx]?.classList.add('active');
+        activeSlide = targetIdx;
+      };
+
+      if (nextImg.complete && nextImg.naturalWidth > 0) {
+        performSwap();
+      } else {
+        nextImg.addEventListener('load', performSwap, { once: true });
+        nextImg.addEventListener('error', performSwap, { once: true });
+      }
+      resetSlideTimer();
+    }
+
+    function resetSlideTimer() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => goToSlide(activeSlide + 1), 5500);
+    }
+    resetSlideTimer();
+  }
+
+  if (heroBg && heroImgs.length > 0 && !prefersReduced) {
+    gsap.fromTo(
+      heroBg,
+      { yPercent: 0 },
+      {
+        yPercent: 12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroSection,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      }
+    );
   }
 
   // 2. Hero text & search bar entrance stagger after first paint frame
