@@ -26,7 +26,7 @@ service cloud.firestore {
       return isSignedIn()
         && request.auth.token.email_verified == true
         && (
-          request.auth.token.email == 'mchethiyabandara@gmail.com'
+          request.auth.token.email in ['mchethiyabandara@gmail.com', 'merlinfiverr0@gmail.com']
           || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         );
     }
@@ -116,6 +116,61 @@ service cloud.firestore {
           'deleted', 'updatedByUid', 'updatedByEmail', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(slotKey);
+    }
+
+    function isValidTourPackage(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'category', 'badge', 'duration', 'description',
+          'features', 'price', 'priceUnit', 'image', 'link', 'sortOrder',
+          'deleted', 'customAdded', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'category', 'badge', 'duration', 'description',
+          'features', 'price', 'priceUnit', 'image', 'link', 'sortOrder',
+          'deleted', 'customAdded', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category in ['culture', 'beach', 'wildlife', 'adventure']
+        && data.badge is string && data.badge.size() <= 40
+        && data.duration is string && data.duration.size() >= 1 && data.duration.size() <= 40
+        && data.description is string && data.description.size() <= 500
+        && data.features is list && data.features.size() <= 8
+        && (data.features.size() == 0 || (data.features[0] is string && data.features[0].size() <= 60))
+        && data.price is string && data.price.size() >= 1 && data.price.size() <= 30
+        && data.priceUnit is string && data.priceUnit.size() <= 40
+        && data.image is string && data.image.size() <= 600
+        && data.link is string && data.link.size() <= 300
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.deleted is bool
+        && data.customAdded is bool
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /tour_packages/{packageId} {
+      allow get: if isValidId(packageId) && (existing().deleted == false || isAdmin());
+      allow list: if resource.data.deleted == false || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(packageId)
+        && isValidTourPackage(incoming())
+        && incoming().id == packageId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(packageId)
+        && isValidTourPackage(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'badge', 'duration', 'description',
+          'features', 'price', 'priceUnit', 'image', 'link',
+          'sortOrder', 'deleted', 'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(packageId);
     }
 
     match /admins/{uid} {

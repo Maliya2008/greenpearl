@@ -91,12 +91,12 @@ if (searchForm) {
 
 // Package filter (Packages section / Packages page)
 const filterBtns = document.querySelectorAll('.filter-btn');
-const cards = document.querySelectorAll('.pkg-card');
 function setFilter(f) {
+  const liveCards = document.querySelectorAll('.pkg-card');
   filterBtns.forEach((b) => b.classList.toggle('active', b.dataset.f === f));
-  cards.forEach((c) => c.classList.toggle('hide', f !== 'all' && c.dataset.cat !== f));
+  liveCards.forEach((c) => c.classList.toggle('hide', f !== 'all' && c.dataset.cat !== f));
   if (window.gsap) {
-    const visibleCards = Array.from(cards).filter((c) => !c.classList.contains('hide'));
+    const visibleCards = Array.from(liveCards).filter((c) => !c.classList.contains('hide'));
     if (visibleCards.length) {
       window.gsap.set(visibleCards, { transition: 'none' });
       window.gsap.fromTo(
@@ -118,7 +118,7 @@ function setFilter(f) {
     window.ScrollTrigger.refresh();
   }
 }
-if (filterBtns.length && cards.length) {
+if (filterBtns.length && document.querySelector('.pkg-card')) {
   filterBtns.forEach((b) => (b.onclick = () => setFilter(b.dataset.f)));
   document.querySelectorAll('.cross-link[data-filter]').forEach((a) => {
     a.onclick = () => setFilter(a.dataset.filter);
@@ -703,5 +703,176 @@ function initFallbackAnimations() {
   }
 }
 
+// Live Tour Packages Hydration (Firestore tour_packages + /api/packages fallback)
+function escapeGpHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function decodeFirestoreField(val) {
+  if (!val || typeof val !== 'object') return undefined;
+  if ('stringValue' in val) return val.stringValue;
+  if ('booleanValue' in val) return Boolean(val.booleanValue);
+  if ('integerValue' in val) return Number(val.integerValue);
+  if ('doubleValue' in val) return Number(val.doubleValue);
+  if ('arrayValue' in val) {
+    const values = val.arrayValue?.values || [];
+    return values.map((v) => decodeFirestoreField(v)).filter((v) => v !== undefined);
+  }
+  return undefined;
+}
+
+function decodeFirestorePackageDoc(doc) {
+  if (!doc || !doc.fields) return null;
+  const f = doc.fields;
+  const idFromName = (doc.name || '').split('/').pop() || '';
+  return {
+    id: decodeFirestoreField(f.id) || idFromName,
+    title: decodeFirestoreField(f.title) || 'Sri Lanka Tour',
+    category: decodeFirestoreField(f.category) || 'adventure',
+    badge: decodeFirestoreField(f.badge) || '',
+    duration: decodeFirestoreField(f.duration) || '5 Days',
+    description: decodeFirestoreField(f.description) || '',
+    features: decodeFirestoreField(f.features) || [],
+    price: decodeFirestoreField(f.price) || '$599',
+    priceUnit: decodeFirestoreField(f.priceUnit) || 'per person',
+    image: decodeFirestoreField(f.image) || '',
+    link: decodeFirestoreField(f.link) || '',
+    sortOrder: Number(decodeFirestoreField(f.sortOrder) ?? 0),
+    deleted: Boolean(decodeFirestoreField(f.deleted)),
+  };
+}
+
+async function fetchLivePackagesFromFirestore() {
+  try {
+    const cfgResp = await fetch('/api/admin/firebase-config', { cache: 'no-store' });
+    if (!cfgResp.ok) return null;
+    const cfgData = await cfgResp.json();
+    const { projectId, firestoreDatabaseId, apiKey } = cfgData?.config || {};
+    if (!projectId || !firestoreDatabaseId) return null;
+
+    const queryUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      projectId
+    )}/databases/${encodeURIComponent(firestoreDatabaseId)}/documents:runQuery${
+      apiKey ? `?key=${encodeURIComponent(apiKey)}` : ''
+    }`;
+
+    const resp = await fetch(queryUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'tour_packages' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'deleted' },
+              op: 'EQUAL',
+              value: { booleanValue: false },
+            },
+          },
+          limit: 100,
+        },
+      }),
+    });
+    if (!resp.ok) return null;
+    const rows = await resp.json();
+    if (!Array.isArray(rows)) return null;
+
+    const pkgs = rows
+      .map((row) => decodeFirestorePackageDoc(row.document))
+      .filter((p) => p && !p.deleted)
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+    return pkgs.length > 0 ? pkgs : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildPublicPackageCardHtml(pkg, idx, ctaLabel) {
+  const cleanTitle = escapeGpHtml(pkg.title);
+  const cleanDesc = escapeGpHtml(pkg.description);
+  const cleanBadge = escapeGpHtml(pkg.badge || 'Featured');
+  const cleanDuration = escapeGpHtml(String(pkg.duration || '5 Days').replace(/^⏱\s*/, ''));
+  const cleanPrice = escapeGpHtml(pkg.price || '$599');
+  const cleanUnit = escapeGpHtml(pkg.priceUnit || 'per person');
+  const cleanImage = escapeGpHtml(
+    pkg.image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'
+  );
+  const cleanLink = escapeGpHtml(pkg.link || `/contact.html?tour=${encodeURIComponent(pkg.title)}`);
+  const cleanCat = escapeGpHtml(pkg.category || 'adventure');
+  const slotId = escapeGpHtml(pkg.slotId || `packages-${idx}`);
+  const featsHtml = (Array.isArray(pkg.features) ? pkg.features : [])
+    .slice(0, 8)
+    .map((f) => `<span>${escapeGpHtml(f)}</span>`)
+    .join('');
+
+  return `<article class="pkg-card reveal visible" data-pkg-id="${escapeGpHtml(pkg.id)}" data-cat="${cleanCat}"><div class="pkg-img"><a href="${cleanLink}"><img loading="lazy" decoding="async" src="${cleanImage}" alt="${cleanTitle}" data-slot="${slotId}"></a><span class="pkg-badge">${cleanBadge}</span><span class="pkg-days">⏱ ${cleanDuration}</span></div><div class="pkg-body"><h3><a href="${cleanLink}">${cleanTitle}</a></h3><p>${cleanDesc}</p><div class="pkg-feats">${featsHtml}</div><div class="pkg-foot"><div class="pkg-price"><small>From</small><strong>${cleanPrice}</strong><small>${cleanUnit}</small></div><a href="${cleanLink}" class="btn btn-primary">${escapeGpHtml(ctaLabel)}</a></div></div></article>`;
+}
+
+async function hydrateLivePackages() {
+  const pkgGrid = document.getElementById('pkgGrid');
+  const tourSelect = document.getElementById('iTour');
+  if (!pkgGrid && !tourSelect) return;
+
+  const [fsPackages, apiPackages] = await Promise.all([
+    fetchLivePackagesFromFirestore(),
+    fetch('/api/packages', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => (Array.isArray(d?.packages) ? d.packages : null))
+      .catch(() => null),
+  ]);
+
+  const packages = fsPackages && fsPackages.length ? fsPackages : apiPackages;
+  if (!packages || !packages.length) return;
+
+  if (pkgGrid) {
+    const existingBtn = pkgGrid.querySelector('.pkg-card .pkg-foot .btn');
+    const ctaLabel =
+      existingBtn?.textContent?.trim() ||
+      (window.location.pathname.includes('packages') ? 'View Tour →' : 'Book →');
+
+    pkgGrid.innerHTML = packages.map((pkg, idx) => buildPublicPackageCardHtml(pkg, idx, ctaLabel)).join('');
+
+    const activeFilterBtn = document.querySelector('.filter-btn.active');
+    const activeFilter = activeFilterBtn?.dataset?.f || 'all';
+    if (activeFilter !== 'all') {
+      setFilter(activeFilter);
+    } else {
+      pkgGrid.querySelectorAll('.pkg-card').forEach((card) => {
+        card.style.opacity = '';
+        card.style.transform = '';
+      });
+      if (lenis) lenis.resize();
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    }
+  }
+
+  if (tourSelect) {
+    const prevValue = tourSelect.value;
+    const preTour = new URLSearchParams(window.location.search).get('tour') || prevValue;
+    const options = [
+      `<option value="Custom Sri Lanka Tour">Custom Sri Lanka Tour (Tailor-made)</option>`,
+      ...packages.map((pkg) => {
+        const dur = pkg.duration ? ` (${pkg.duration})` : '';
+        return `<option value="${escapeGpHtml(pkg.title)}">${escapeGpHtml(pkg.title)}${escapeGpHtml(dur)}</option>`;
+      }),
+    ];
+    tourSelect.innerHTML = options.join('');
+    if (preTour) {
+      const match = Array.from(tourSelect.options).find(
+        (o) =>
+          o.value.toLowerCase() === preTour.toLowerCase() ||
+          o.text.toLowerCase().includes(preTour.toLowerCase())
+      );
+      if (match) tourSelect.value = match.value;
+    }
+  }
+}
+
 initSmoothScroll();
 initAnimations();
+hydrateLivePackages();

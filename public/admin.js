@@ -40,15 +40,19 @@ const state = {
   r2Status: null,
   pages: [],
   uploads: [],
-  view: 'page', // 'page' | 'library'
+  tourPackages: [],
+  view: 'page', // 'page' | 'library' | 'packages'
   selectedPageId: 'home',
   selectedSectionId: 'all',
+  selectedPackageCategory: 'all',
   searchQuery: '',
   editingSlot: null,
+  editingPackage: null,
   uploadMode: 'library', // 'library' | 'add-gallery'
   assigningUploadUrl: null,
   quickSwapTarget: null,
   firestoreSyncedOnce: false,
+  packagesSyncedOnce: false,
 };
 
 const els = {
@@ -68,6 +72,8 @@ const els = {
   pagesNavList: document.getElementById('pagesNavList'),
   navLibraryBtn: document.getElementById('navLibraryBtn'),
   libraryCount: document.getElementById('libraryCount'),
+  navPackagesBtn: document.getElementById('navPackagesBtn'),
+  packagesCount: document.getElementById('packagesCount'),
   breadcrumb: document.getElementById('breadcrumb'),
   searchInput: document.getElementById('searchInput'),
   topUploadBtn: document.getElementById('topUploadBtn'),
@@ -111,6 +117,29 @@ const els = {
   assignPreviewImg: document.getElementById('assignPreviewImg'),
   assignPageSelect: document.getElementById('assignPageSelect'),
   assignSlotSelect: document.getElementById('assignSlotSelect'),
+  packageModal: document.getElementById('packageModal'),
+  packageModalTitle: document.getElementById('packageModalTitle'),
+  packageModalClose: document.getElementById('packageModalClose'),
+  packageForm: document.getElementById('packageForm'),
+  pkgPreviewImg: document.getElementById('pkgPreviewImg'),
+  pkgFileInput: document.getElementById('pkgFileInput'),
+  pkgLibraryPickerWrap: document.getElementById('pkgLibraryPickerWrap'),
+  pkgLibraryPicker: document.getElementById('pkgLibraryPicker'),
+  pkgTitleInput: document.getElementById('pkgTitleInput'),
+  pkgCategorySelect: document.getElementById('pkgCategorySelect'),
+  pkgBadgeInput: document.getElementById('pkgBadgeInput'),
+  pkgDurationInput: document.getElementById('pkgDurationInput'),
+  pkgSortOrderInput: document.getElementById('pkgSortOrderInput'),
+  pkgPriceInput: document.getElementById('pkgPriceInput'),
+  pkgPriceUnitInput: document.getElementById('pkgPriceUnitInput'),
+  pkgDescInput: document.getElementById('pkgDescInput'),
+  pkgFeaturesInput: document.getElementById('pkgFeaturesInput'),
+  pkgImageInput: document.getElementById('pkgImageInput'),
+  pkgLinkInput: document.getElementById('pkgLinkInput'),
+  pkgDeleteBtn: document.getElementById('pkgDeleteBtn'),
+  pkgRestoreBtn: document.getElementById('pkgRestoreBtn'),
+  pkgCancelBtn: document.getElementById('pkgCancelBtn'),
+  pkgSubmitBtn: document.getElementById('pkgSubmitBtn'),
   quickSwapInput: document.getElementById('quickSwapInput'),
   toast: document.getElementById('toast'),
 };
@@ -326,11 +355,136 @@ async function syncFirestoreSlotsToServer() {
   }
 }
 
+const VALID_PKG_CATEGORIES = ['culture', 'beach', 'wildlife', 'adventure'];
+
+function buildTourPackageFirestorePayload(pkg, existingSnap) {
+  const cleanFeatures = (Array.isArray(pkg.features) ? pkg.features : [])
+    .map((f) => String(f || '').trim().slice(0, 60))
+    .filter(Boolean)
+    .slice(0, 8);
+  const category = VALID_PKG_CATEGORIES.includes(pkg.category) ? pkg.category : 'adventure';
+  const payload = {
+    id: String(pkg.id || '').slice(0, 128),
+    title: String(pkg.title || 'Sri Lanka Tour').slice(0, 120),
+    category,
+    badge: String(pkg.badge || '').slice(0, 40),
+    duration: String(pkg.duration || '5 Days').slice(0, 40),
+    description: String(pkg.description || '').slice(0, 500),
+    features: cleanFeatures,
+    price: String(pkg.price || '$599').slice(0, 30),
+    priceUnit: String(pkg.priceUnit || 'per person').slice(0, 40),
+    image: String(pkg.image || '').slice(0, 600),
+    link: String(pkg.link || '').slice(0, 300),
+    sortOrder: Math.max(0, Math.min(10000, Math.round(Number(pkg.sortOrder || 0)))),
+    deleted: Boolean(pkg.deleted),
+    customAdded: existingSnap?.exists()
+      ? Boolean(existingSnap.data().customAdded)
+      : Boolean(pkg.customAdded),
+    updatedByUid: state.user.uid,
+    createdAt: existingSnap?.exists() && existingSnap.data().createdAt
+      ? existingSnap.data().createdAt
+      : serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  return payload;
+}
+
+async function savePackageToFirestore(pkg, ensureCatalogSeeded = true) {
+  if (!db || !state.user || !pkg?.id) return false;
+  const docRef = doc(db, 'tour_packages', pkg.id);
+  const docPath = `tour_packages/${pkg.id}`;
+  try {
+    const snap = await getDoc(docRef);
+    await setDoc(docRef, buildTourPackageFirestorePayload(pkg, snap));
+
+    if (ensureCatalogSeeded && state.tourPackages.length > 0) {
+      const existingSnap = await getDocs(query(collection(db, 'tour_packages'), limit(100)));
+      const existingIds = new Set(existingSnap.docs.map((d) => d.id));
+      for (const item of state.tourPackages) {
+        if (!item?.id || item.id === pkg.id || existingIds.has(item.id)) continue;
+        const itemRef = doc(db, 'tour_packages', item.id);
+        await setDoc(itemRef, buildTourPackageFirestorePayload(item, null));
+      }
+    }
+    return true;
+  } catch (error) {
+    try {
+      handleFirestoreError(error, OperationType.WRITE, docPath);
+    } catch {
+      showToast('Saved package on site, but Firestore rejected tour_packages write.');
+    }
+    return false;
+  }
+}
+
+async function removePackageFromFirestore(packageId) {
+  if (!db || !state.user || !packageId) return false;
+  const docPath = `tour_packages/${packageId}`;
+  try {
+    await deleteDoc(doc(db, 'tour_packages', packageId));
+    return true;
+  } catch (error) {
+    try {
+      handleFirestoreError(error, OperationType.DELETE, docPath);
+    } catch {
+      showToast('Removed on site, but Firestore rejected tour_packages delete.');
+    }
+    return false;
+  }
+}
+
+async function syncAllPackagesToFirestore() {
+  if (!db || !state.user) return false;
+  try {
+    const existingSnap = await getDocs(query(collection(db, 'tour_packages'), limit(100)));
+    const snapById = new Map(existingSnap.docs.map((d) => [d.id, d]));
+    for (const pkg of state.tourPackages) {
+      if (!pkg?.id) continue;
+      const docRef = doc(db, 'tour_packages', pkg.id);
+      await setDoc(docRef, buildTourPackageFirestorePayload(pkg, snapById.get(pkg.id)));
+    }
+    return true;
+  } catch (error) {
+    try {
+      handleFirestoreError(error, OperationType.WRITE, 'tour_packages');
+    } catch {
+      showToast('Firestore rules rejected syncing tour_packages.');
+    }
+    return false;
+  }
+}
+
+async function syncFirestorePackagesToServer() {
+  if (!db || !state.user || state.packagesSyncedOnce) return;
+  state.packagesSyncedOnce = true;
+  try {
+    const q = query(collection(db, 'tour_packages'), limit(100));
+    const snap = await getDocs(q);
+    if (snap.empty) return;
+    const packages = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    await authFetch('/api/admin/packages/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ packages }),
+    });
+  } catch (error) {
+    try {
+      handleFirestoreError(error, OperationType.LIST, 'tour_packages');
+    } catch {
+      // Non-fatal on initial load if rules aren't published to external Firestore yet
+    }
+  }
+}
+
 async function fetchAdminState() {
-  const data = await authFetch('/api/admin/pages');
-  state.pages = data.pages || [];
-  state.uploads = data.uploads || [];
-  state.r2Status = data.r2Status || null;
+  const [pagesData, packagesData] = await Promise.all([
+    authFetch('/api/admin/pages'),
+    authFetch('/api/admin/packages').catch(() => ({ packages: [] })),
+  ]);
+  state.pages = pagesData.pages || [];
+  state.uploads = pagesData.uploads || [];
+  state.r2Status = pagesData.r2Status || null;
+  state.tourPackages = packagesData.packages || [];
   if (!state.pages.some((p) => p.id === state.selectedPageId) && state.pages.length) {
     state.selectedPageId = state.pages[0].id;
   }
@@ -343,6 +497,8 @@ function renderAll() {
   renderTopbar();
   if (state.view === 'library') {
     renderLibraryView();
+  } else if (state.view === 'packages') {
+    renderPackagesView();
   } else {
     renderPageView();
   }
@@ -390,6 +546,11 @@ function renderR2Banner() {
 function renderSidebar() {
   els.libraryCount.textContent = String(state.uploads.length);
   els.navLibraryBtn.classList.toggle('active', state.view === 'library');
+
+  const activePackageCount = state.tourPackages.filter((p) => !p.deleted).length;
+  els.packagesCount.textContent = String(activePackageCount);
+  els.navPackagesBtn.classList.toggle('active', state.view === 'packages');
+
   els.adminEmailLabel.textContent = state.user?.email || '';
 
   els.pagesNavList.innerHTML = state.pages
@@ -420,6 +581,12 @@ function renderTopbar() {
     els.breadcrumb.innerHTML = `<span>Cloudflare R2</span> / <strong>Media Library</strong>`;
     els.livePageLink.href = '/';
     els.livePageLink.textContent = 'View Live Site ↗';
+    return;
+  }
+  if (state.view === 'packages') {
+    els.breadcrumb.innerHTML = `<span>Catalog</span> / <strong>Tour Packages</strong>`;
+    els.livePageLink.href = '/packages.html';
+    els.livePageLink.textContent = 'View Packages ↗';
     return;
   }
   const page = state.pages.find((p) => p.id === state.selectedPageId);
@@ -782,6 +949,214 @@ function renderLibraryView() {
   });
 }
 
+const PACKAGE_CATEGORY_LABELS = {
+  culture: 'Culture',
+  beach: 'Beaches',
+  wildlife: 'Wildlife',
+  adventure: 'Hill & Adventure',
+};
+
+function renderPackagesView() {
+  const all = state.tourPackages;
+  const activeCount = all.filter((p) => !p.deleted).length;
+  const deletedCount = all.filter((p) => p.deleted).length;
+  const q = state.searchQuery.trim().toLowerCase();
+
+  const filtered = all.filter((pkg) => {
+    if (state.selectedPackageCategory === 'deleted') {
+      if (!pkg.deleted) return false;
+    } else if (state.selectedPackageCategory !== 'all') {
+      if (pkg.deleted || pkg.category !== state.selectedPackageCategory) return false;
+    } else if (pkg.deleted) {
+      return false;
+    }
+
+    if (!q) return true;
+    const featsText = Array.isArray(pkg.features) ? pkg.features.join(' ').toLowerCase() : '';
+    return (
+      pkg.title.toLowerCase().includes(q) ||
+      pkg.badge.toLowerCase().includes(q) ||
+      pkg.category.toLowerCase().includes(q) ||
+      pkg.duration.toLowerCase().includes(q) ||
+      pkg.price.toLowerCase().includes(q) ||
+      pkg.description.toLowerCase().includes(q) ||
+      featsText.includes(q)
+    );
+  });
+
+  const tabsHtml = `
+    <div class="tabs" role="tablist" aria-label="Filter tour packages">
+      <button type="button" class="tab-btn ${state.selectedPackageCategory === 'all' ? 'active' : ''}" data-pkg-cat="all">
+        All Active (${activeCount})
+      </button>
+      ${Object.entries(PACKAGE_CATEGORY_LABELS)
+        .map(([catKey, catLabel]) => {
+          const count = all.filter((p) => !p.deleted && p.category === catKey).length;
+          return `
+            <button type="button" class="tab-btn ${state.selectedPackageCategory === catKey ? 'active' : ''}" data-pkg-cat="${catKey}">
+              ${escapeHtml(catLabel)} (${count})
+            </button>
+          `;
+        })
+        .join('')}
+      ${
+        deletedCount > 0
+          ? `<button type="button" class="tab-btn ${state.selectedPackageCategory === 'deleted' ? 'active' : ''}" data-pkg-cat="deleted">Deleted (${deletedCount})</button>`
+          : ''
+      }
+    </div>
+  `;
+
+  const gridHtml = filtered.length
+    ? `
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Tour Package Listings</h2>
+          <span class="section-sub">${filtered.length} ${filtered.length === 1 ? 'package' : 'packages'}</span>
+        </div>
+        <div class="slot-grid">
+          ${filtered.map((pkg) => renderPackageAdminCard(pkg)).join('')}
+        </div>
+      </div>
+    `
+    : `
+      <div class="empty-state">
+        <h3>No tour packages in this view</h3>
+        <p>${q ? 'Clear your search query or select All Active.' : 'Click + Add Tour Package to publish a new Sri Lanka itinerary.'}</p>
+      </div>
+    `;
+
+  els.mainContent.innerHTML = `
+    <div class="overview-bar">
+      <div>
+        <h1 class="page-heading">Tour Packages</h1>
+        <div class="page-meta">
+          <span class="mono">${activeCount} active</span>
+          ${deletedCount > 0 ? `<span>&middot;</span><span class="mono state-deleted">${deletedCount} deleted</span>` : ''}
+          <span>&middot;</span>
+          <span>Served to <span class="mono">/</span>, <span class="mono">/packages</span> &amp; <span class="mono">/contact</span></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" id="syncPackagesFirestoreBtn">Sync to Firestore</button>
+        <button type="button" class="btn btn-primary" id="addPackageBtn">+ Add Tour Package</button>
+      </div>
+    </div>
+    ${tabsHtml}
+    ${gridHtml}
+  `;
+
+  els.mainContent.querySelectorAll('[data-pkg-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.selectedPackageCategory = btn.getAttribute('data-pkg-cat') || 'all';
+      renderPackagesView();
+    });
+  });
+
+  document.getElementById('addPackageBtn')?.addEventListener('click', () => openPackageModal(null));
+  document.getElementById('syncPackagesFirestoreBtn')?.addEventListener('click', async () => {
+    const ok = await syncAllPackagesToFirestore();
+    if (ok) {
+      showToast('Synced all tour packages to Firestore');
+    }
+  });
+
+  els.mainContent.querySelectorAll('[data-edit-pkg]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-edit-pkg');
+      const pkg = state.tourPackages.find((p) => p.id === id);
+      if (pkg) openPackageModal(pkg);
+    });
+  });
+
+  els.mainContent.querySelectorAll('[data-restore-pkg]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-restore-pkg');
+      try {
+        const res = await authFetch(`/api/admin/packages/${encodeURIComponent(id)}/restore`, { method: 'POST' });
+        await fetchAdminState();
+        if (res.package) {
+          await savePackageToFirestore(res.package);
+        }
+        showToast('Restored tour package to defaults');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  });
+
+  els.mainContent.querySelectorAll('[data-delete-pkg]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-delete-pkg');
+      try {
+        const res = await authFetch(`/api/admin/packages/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        await fetchAdminState();
+        if (res.removedPermanently) {
+          await removePackageFromFirestore(id);
+        } else if (res.package) {
+          await savePackageToFirestore(res.package);
+        }
+        showToast(res.removedPermanently ? 'Tour package permanently deleted' : 'Tour package hidden from live site');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  });
+}
+
+function renderPackageAdminCard(pkg) {
+  const thumb = pkg.deleted
+    ? `<div class="slot-empty-thumb"><span>Package hidden from live site</span></div>`
+    : pkg.image
+    ? `<img src="${escapeHtml(pkg.image)}" alt="${escapeHtml(pkg.title)}" loading="lazy" />`
+    : `<div class="slot-empty-thumb"><span>No cover image</span></div>`;
+
+  const catLabel = PACKAGE_CATEGORY_LABELS[pkg.category] || pkg.category;
+  const statusLabel = pkg.deleted
+    ? '<span class="state-text state-deleted">Deleted</span>'
+    : pkg.customAdded
+    ? '<span class="state-text state-modified">Custom</span>'
+    : '<span class="state-text state-active">Live</span>';
+
+  const featuresHtml = (Array.isArray(pkg.features) ? pkg.features : [])
+    .slice(0, 4)
+    .map((f) => `<span class="pkg-meta-tag">${escapeHtml(f)}</span>`)
+    .join('');
+
+  const restoreBtn = !pkg.customAdded
+    ? `<button type="button" class="btn btn-secondary btn-sm" data-restore-pkg="${escapeHtml(pkg.id)}">Restore</button>`
+    : '';
+  const deleteLabel = pkg.customAdded ? 'Remove' : pkg.deleted ? 'Deleted' : 'Delete';
+  const deleteDisabled = pkg.deleted && !pkg.customAdded ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : '';
+
+  return `
+    <article class="slot-card">
+      <div class="slot-thumb">${thumb}</div>
+      <div class="slot-body">
+        <div class="slot-title">${escapeHtml(pkg.title)}</div>
+        <div class="slot-info">
+          <span>${escapeHtml(catLabel)}</span>
+          <span>&middot;</span>
+          <span class="mono">${escapeHtml(pkg.duration)}</span>
+          <span>&middot;</span>
+          ${statusLabel}
+        </div>
+        ${pkg.description ? `<p class="pkg-card-desc">${escapeHtml(pkg.description)}</p>` : ''}
+        <div class="pkg-meta-tags">
+          <span class="pkg-meta-tag"><strong>${escapeHtml(pkg.price)}</strong> ${escapeHtml(pkg.priceUnit)}</span>
+          ${pkg.badge ? `<span class="pkg-meta-tag">${escapeHtml(pkg.badge)}</span>` : ''}
+          ${featuresHtml}
+        </div>
+      </div>
+      <div class="slot-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-edit-pkg="${escapeHtml(pkg.id)}">Edit</button>
+        ${restoreBtn}
+        <button type="button" class="btn btn-danger btn-sm" ${deleteDisabled} data-delete-pkg="${escapeHtml(pkg.id)}">${deleteLabel}</button>
+      </div>
+    </article>
+  `;
+}
+
 async function uploadSingleFile(file, targetSlot = null) {
   const dataBase64 = await readFileAsBase64(file);
   const body = {
@@ -1133,9 +1508,177 @@ els.quickSwapInput.addEventListener('change', async () => {
   }
 });
 
+// Add / Edit Tour Package Modal
+function openPackageModal(pkg = null) {
+  state.editingPackage = pkg;
+  const isNew = !pkg;
+  els.packageModalTitle.textContent = isNew ? 'Add Tour Package' : `Edit: ${pkg.title}`;
+  els.pkgSubmitBtn.textContent = isNew ? 'Create Package' : 'Save Changes';
+
+  const defaultImg =
+    state.uploads[0]?.url ||
+    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80';
+  const currentImg = pkg ? pkg.image || '' : defaultImg;
+
+  els.pkgFileInput.value = '';
+  els.pkgTitleInput.value = pkg ? pkg.title || '' : '';
+  els.pkgCategorySelect.value = pkg ? pkg.category || 'adventure' : 'adventure';
+  els.pkgBadgeInput.value = pkg ? pkg.badge || '' : 'Featured';
+  els.pkgDurationInput.value = pkg ? pkg.duration || '5 Days' : '5 Days';
+  els.pkgSortOrderInput.value = String(pkg ? pkg.sortOrder ?? 0 : state.tourPackages.length);
+  els.pkgPriceInput.value = pkg ? pkg.price || '$599' : '$699';
+  els.pkgPriceUnitInput.value = pkg ? pkg.priceUnit || 'per person' : 'per person';
+  els.pkgDescInput.value = pkg ? pkg.description || '' : '';
+  els.pkgFeaturesInput.value = pkg && Array.isArray(pkg.features) ? pkg.features.join(', ') : '';
+  els.pkgImageInput.value = currentImg;
+  els.pkgLinkInput.value = pkg ? pkg.link || '' : '';
+  els.pkgPreviewImg.src = currentImg || defaultImg;
+
+  els.pkgDeleteBtn.style.display = isNew ? 'none' : 'inline-flex';
+  els.pkgDeleteBtn.textContent = pkg?.customAdded ? 'Remove Permanently' : 'Delete Package';
+  els.pkgDeleteBtn.disabled = Boolean(pkg?.deleted && !pkg?.customAdded);
+  els.pkgRestoreBtn.style.display = !isNew && !pkg?.customAdded ? 'inline-flex' : 'none';
+
+  if (state.uploads.length) {
+    els.pkgLibraryPickerWrap.style.display = 'grid';
+    els.pkgLibraryPicker.innerHTML = state.uploads
+      .map(
+        (u) => `
+      <button type="button" class="lib-thumb-btn ${u.url === currentImg ? 'selected' : ''}" data-pkg-pick-url="${escapeHtml(u.url)}" title="${escapeHtml(u.filename)}">
+        <img src="${escapeHtml(u.url)}" alt="${escapeHtml(u.filename)}" />
+      </button>
+    `
+      )
+      .join('');
+    els.pkgLibraryPicker.querySelectorAll('[data-pkg-pick-url]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const url = btn.getAttribute('data-pkg-pick-url') || '';
+        els.pkgImageInput.value = url;
+        els.pkgPreviewImg.src = url;
+        els.pkgLibraryPicker.querySelectorAll('.lib-thumb-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+      });
+    });
+  } else {
+    els.pkgLibraryPickerWrap.style.display = 'none';
+  }
+
+  els.packageModal.classList.add('open');
+}
+
+function closePackageModal() {
+  els.packageModal.classList.remove('open');
+  state.editingPackage = null;
+}
+
+els.pkgImageInput.addEventListener('input', () => {
+  const val = els.pkgImageInput.value.trim();
+  if (val) els.pkgPreviewImg.src = val;
+});
+
+els.pkgFileInput.addEventListener('change', async () => {
+  const file = els.pkgFileInput.files?.[0];
+  if (!file) return;
+  try {
+    const uploaded = await uploadSingleFile(file);
+    els.pkgImageInput.value = uploaded.url;
+    els.pkgPreviewImg.src = uploaded.url;
+    showToast(`Uploaded ${uploaded.filename} to Cloudflare R2`);
+    await fetchAdminState();
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+els.packageForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = els.pkgTitleInput.value.trim();
+  if (!title) {
+    showToast('Please enter a package name.');
+    return;
+  }
+  const features = els.pkgFeaturesInput.value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 8);
+
+  const payload = {
+    title,
+    category: els.pkgCategorySelect.value,
+    badge: els.pkgBadgeInput.value.trim(),
+    duration: els.pkgDurationInput.value.trim(),
+    sortOrder: Number(els.pkgSortOrderInput.value || 0),
+    price: els.pkgPriceInput.value.trim(),
+    priceUnit: els.pkgPriceUnitInput.value.trim(),
+    description: els.pkgDescInput.value.trim(),
+    features,
+    image: els.pkgImageInput.value.trim(),
+    link: els.pkgLinkInput.value.trim() || `/contact.html?tour=${encodeURIComponent(title)}`,
+  };
+
+  try {
+    const isEdit = Boolean(state.editingPackage);
+    const endpoint = isEdit
+      ? `/api/admin/packages/${encodeURIComponent(state.editingPackage.id)}`
+      : '/api/admin/packages';
+    const res = await authFetch(endpoint, {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    closePackageModal();
+    await fetchAdminState();
+    if (res.package) {
+      await savePackageToFirestore(res.package);
+    }
+    showToast(isEdit ? 'Tour package updated & synced' : 'New tour package created & synced');
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+els.pkgDeleteBtn.addEventListener('click', async () => {
+  if (!state.editingPackage) return;
+  const id = state.editingPackage.id;
+  try {
+    const res = await authFetch(`/api/admin/packages/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    closePackageModal();
+    await fetchAdminState();
+    if (res.removedPermanently) {
+      await removePackageFromFirestore(id);
+    } else if (res.package) {
+      await savePackageToFirestore(res.package);
+    }
+    showToast(res.removedPermanently ? 'Tour package permanently deleted' : 'Tour package hidden from live site');
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+els.pkgRestoreBtn.addEventListener('click', async () => {
+  if (!state.editingPackage) return;
+  const id = state.editingPackage.id;
+  try {
+    const res = await authFetch(`/api/admin/packages/${encodeURIComponent(id)}/restore`, { method: 'POST' });
+    closePackageModal();
+    await fetchAdminState();
+    if (res.package) {
+      await savePackageToFirestore(res.package);
+    }
+    showToast('Restored tour package to defaults');
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
 // Global UI handlers
 els.navLibraryBtn.addEventListener('click', () => {
   state.view = 'library';
+  els.sidebar.classList.remove('open');
+  renderAll();
+});
+els.navPackagesBtn.addEventListener('click', () => {
+  state.view = 'packages';
   els.sidebar.classList.remove('open');
   renderAll();
 });
@@ -1143,6 +1686,7 @@ els.topUploadBtn.addEventListener('click', () => openUploadModal('library'));
 els.searchInput.addEventListener('input', () => {
   state.searchQuery = els.searchInput.value;
   if (state.view === 'library') renderLibraryView();
+  else if (state.view === 'packages') renderPackagesView();
   else renderPageView();
 });
 
@@ -1153,8 +1697,10 @@ els.uploadModalClose.addEventListener('click', closeUploadModal);
 els.uploadCancelBtn.addEventListener('click', closeUploadModal);
 els.assignModalClose.addEventListener('click', () => els.assignModal.classList.remove('open'));
 els.assignCancelBtn.addEventListener('click', () => els.assignModal.classList.remove('open'));
+els.packageModalClose.addEventListener('click', closePackageModal);
+els.pkgCancelBtn.addEventListener('click', closePackageModal);
 
-[els.editModal, els.uploadModal, els.assignModal].forEach((modal) => {
+[els.editModal, els.uploadModal, els.assignModal, els.packageModal].forEach((modal) => {
   modal.addEventListener('click', (e) => {
     if (e.target === modal) modal.classList.remove('open');
   });
@@ -1164,6 +1710,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeEditModal();
     closeUploadModal();
+    closePackageModal();
     els.assignModal.classList.remove('open');
     els.sidebar.classList.remove('open');
   }
@@ -1212,6 +1759,7 @@ async function bootAdmin() {
 
     els.signOutBtn.addEventListener('click', async () => {
       state.firestoreSyncedOnce = false;
+      state.packagesSyncedOnce = false;
       await signOut(auth);
     });
 
@@ -1236,7 +1784,7 @@ async function bootAdmin() {
 
       try {
         await testFirestoreConnection();
-        await syncFirestoreSlotsToServer();
+        await Promise.all([syncFirestoreSlotsToServer(), syncFirestorePackagesToServer()]);
         await fetchAdminState();
       } catch (err) {
         els.mainContent.innerHTML = `<div class="empty-state"><h3>Access Denied</h3><p>${escapeHtml(err.message)}</p></div>`;

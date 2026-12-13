@@ -68,6 +68,14 @@
         </button>
       </div>
 
+      <div class="sidebar-group" style="border-top: 1px solid var(--line);">
+        <p class="sidebar-label">Catalog</p>
+        <button type="button" class="nav-item" id="navPackagesBtn">
+          <span class="nav-name">Tour Packages</span>
+          <span class="nav-count" id="packagesCount">0</span>
+        </button>
+      </div>
+
       <div class="sidebar-group" style="border-top: 1px solid var(--line); flex: 1;">
         <p class="sidebar-label">Pages</p>
         <div id="pagesNavList"></div>
@@ -236,6 +244,102 @@
         <div class="modal-foot">
           <button type="button" class="btn btn-secondary" id="assignCancelBtn">Cancel</button>
           <button type="submit" class="btn btn-primary">Apply to Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Tour Package Modal -->
+  <div class="modal-backdrop" id="packageModal" role="dialog" aria-modal="true" aria-labelledby="packageModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="packageModalTitle">Edit Tour Package</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="packageModalClose">Close</button>
+      </div>
+      <form id="packageForm">
+        <div class="modal-body">
+          <div class="preview-box">
+            <img id="pkgPreviewImg" src="" alt="Tour package preview" />
+          </div>
+
+          <div class="field">
+            <label for="pkgFileInput">Upload Package Cover to Cloudflare R2</label>
+            <input type="file" id="pkgFileInput" accept="image/*" style="padding-top: 8px;" />
+          </div>
+
+          <div class="field" id="pkgLibraryPickerWrap" style="display: none;">
+            <label>Or Pick From Cloudflare R2 Library</label>
+            <div class="lib-picker" id="pkgLibraryPicker"></div>
+          </div>
+
+          <div class="field">
+            <label for="pkgTitleInput">Package Name</label>
+            <input type="text" id="pkgTitleInput" required maxlength="120" placeholder="Cultural Triangle Explorer" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="pkgCategorySelect">Category</label>
+              <select id="pkgCategorySelect">
+                <option value="culture">Culture &amp; Heritage</option>
+                <option value="beach">Beaches</option>
+                <option value="wildlife">Wildlife &amp; Safari</option>
+                <option value="adventure">Hill Country &amp; Adventure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pkgBadgeInput">Highlight Badge</label>
+              <input type="text" id="pkgBadgeInput" maxlength="40" placeholder="Best Seller" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="pkgDurationInput">Duration</label>
+              <input type="text" id="pkgDurationInput" required maxlength="40" placeholder="5 Days" />
+            </div>
+            <div class="field">
+              <label for="pkgSortOrderInput">Display Order</label>
+              <input type="number" id="pkgSortOrderInput" min="0" max="10000" value="0" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="pkgPriceInput">Price</label>
+              <input type="text" id="pkgPriceInput" required maxlength="30" placeholder="$649" />
+            </div>
+            <div class="field">
+              <label for="pkgPriceUnitInput">Price Unit</label>
+              <input type="text" id="pkgPriceUnitInput" maxlength="40" placeholder="per person" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pkgDescInput">Description</label>
+            <textarea id="pkgDescInput" rows="3" maxlength="500" placeholder="Sigiriya, Dambulla, Polonnaruwa &amp; Kandy with a private historian guide."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="pkgFeaturesInput">Highlights (comma-separated, up to 8)</label>
+            <input type="text" id="pkgFeaturesInput" placeholder="Sigiriya, Temple of Tooth, 4★ Hotels" />
+          </div>
+
+          <div class="field">
+            <label for="pkgImageInput">Cover Image URL</label>
+            <input type="text" id="pkgImageInput" maxlength="600" placeholder="https://... or /media/r2/..." />
+          </div>
+
+          <div class="field">
+            <label for="pkgLinkInput">Page or Booking URL</label>
+            <input type="text" id="pkgLinkInput" maxlength="300" placeholder="/cultural-triangle.html or /contact.html?tour=..." />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-danger" id="pkgDeleteBtn">Delete Package</button>
+          <button type="button" class="btn btn-secondary" id="pkgRestoreBtn">Restore Default</button>
+          <button type="button" class="btn btn-secondary" id="pkgCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="pkgSubmitBtn">Save Package</button>
         </div>
       </form>
     </div>

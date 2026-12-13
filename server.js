@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 import { R2Storage } from './lib/r2-storage.js';
 import { MediaManager } from './lib/media-manager.js';
+import { PackageManager } from './lib/package-manager.js';
 import { requireFirebaseAdmin } from './lib/firebase-auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -16,6 +17,7 @@ const HOST = '0.0.0.0';
 
 const r2Storage = new R2Storage();
 const mediaManager = new MediaManager(__dirname, r2Storage);
+const packageManager = new PackageManager(__dirname);
 
 app.use(express.json({ limit: '15mb' }));
 app.use('/vendor/gsap', express.static(path.join(__dirname, 'node_modules', 'gsap', 'dist'), { maxAge: '7d' }));
@@ -278,6 +280,65 @@ app.post('/api/admin/sync', requireFirebaseAdmin, (req, res) => {
     res.json({ ok: true, applied });
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// Public & Protected Tour Packages API
+app.get('/api/packages', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.json({ packages: packageManager.listPackages({ includeDeleted: false }) });
+});
+
+app.get('/api/admin/packages', requireFirebaseAdmin, (_req, res) => {
+  res.json({ packages: packageManager.listPackages({ includeDeleted: true }) });
+});
+
+app.post('/api/admin/packages', requireFirebaseAdmin, (req, res) => {
+  try {
+    const result = packageManager.createPackage(req.body || {});
+    return res.status(201).json(result);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/packages/sync', requireFirebaseAdmin, (req, res) => {
+  try {
+    const { packages } = req.body || {};
+    if (!Array.isArray(packages)) {
+      return res.status(400).json({ error: 'packages array is required.' });
+    }
+    const synced = packageManager.syncFromFirestore(packages);
+    return res.json({ ok: true, packages: synced });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/admin/packages/:id', requireFirebaseAdmin, (req, res) => {
+  try {
+    const result = packageManager.updatePackage(req.params.id, req.body || {});
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/admin/packages/:id', requireFirebaseAdmin, (req, res) => {
+  try {
+    const result = packageManager.deletePackage(req.params.id);
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/packages/:id/restore', requireFirebaseAdmin, (req, res) => {
+  try {
+    const result = packageManager.restorePackage(req.params.id);
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
   }
 });
 

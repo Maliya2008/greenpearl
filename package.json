@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node server.js",
-    "build": "node scripts/build-dist.mjs && node --check server.js && node --check worker.js && node --check scripts/build-dist.mjs && node --check lib/media-manager.js && node --check lib/r2-storage.js && node --check lib/firebase-auth.js && node --check public/greenpearl.js && node --check public/admin.js",
-    "lint": "node --check server.js && node --check worker.js && node --check scripts/build-dist.mjs && node --check lib/media-manager.js && node --check lib/r2-storage.js && node --check lib/firebase-auth.js && node --check public/greenpearl.js && node --check public/admin.js",
+    "build": "node scripts/build-dist.mjs && node --check server.js && node --check worker.js && node --check scripts/build-dist.mjs && node --check lib/media-manager.js && node --check lib/package-manager.js && node --check lib/r2-storage.js && node --check lib/firebase-auth.js && node --check public/greenpearl.js && node --check public/admin.js",
+    "lint": "node --check server.js && node --check worker.js && node --check scripts/build-dist.mjs && node --check lib/media-manager.js && node --check lib/package-manager.js && node --check lib/r2-storage.js && node --check lib/firebase-auth.js && node --check public/greenpearl.js && node --check public/admin.js",
     "start": "node server.js"
   },
   "dependencies": {

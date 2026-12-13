@@ -181,6 +181,103 @@
         }
       },
       "required": ["email", "role"]
+    },
+    "TourPackage": {
+      "title": "Tour Package",
+      "description": "Public tour package listing managed by Green Pearl administrators and served across the website.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["culture", "beach", "wildlife", "adventure"]
+        },
+        "badge": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "features": {
+          "type": "array",
+          "description": "Up to 8 short package highlights"
+        },
+        "price": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "priceUnit": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "link": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "customAdded": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "badge",
+        "duration",
+        "description",
+        "features",
+        "price",
+        "priceUnit",
+        "image",
+        "link",
+        "sortOrder",
+        "deleted",
+        "customAdded",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -195,6 +292,10 @@
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Authorized admin accounts."
+    },
+    "/tour_packages/{packageId}": {
+      "schema": { "$ref": "#/entities/TourPackage" },
+      "description": "Tour packages managed from the admin panel and served on the public website."
     }
   }
 }

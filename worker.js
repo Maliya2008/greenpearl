@@ -2,11 +2,117 @@ import { PAGES_MANIFEST } from './lib/pages-manifest.js';
 import firebaseConfig from './firebase-applet-config.json';
 
 const DEFAULT_PROJECT_ID = 'silver-booking-rsjh2';
-const DEFAULT_ADMIN_EMAIL = 'mchethiyabandara@gmail.com';
+const DEFAULT_ADMIN_EMAILS = 'mchethiyabandara@gmail.com,merlinfiverr0@gmail.com';
 const KEY_PREFIX = 'greenpearl/';
 const MANIFEST_OBJECT_KEY = '_config/site-media.json';
 const FIREBASE_JWKS_URL =
   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+
+const PACKAGE_CATEGORIES = ['culture', 'beach', 'wildlife', 'adventure'];
+const DEFAULT_PACKAGES = [
+  {
+    id: 'cultural-triangle',
+    slotId: 'packages-0',
+    title: 'Cultural Triangle Explorer',
+    category: 'culture',
+    badge: 'Best Seller',
+    duration: '5 Days',
+    description: 'Sigiriya, Dambulla, Polonnaruwa & Kandy with a private historian guide.',
+    features: ['Sigiriya', 'Temple of Tooth', '4★ Hotels'],
+    price: '$649',
+    priceUnit: 'per person',
+    image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80',
+    link: '/cultural-triangle.html',
+    sortOrder: 0,
+    deleted: false,
+    customAdded: false,
+  },
+  {
+    id: 'south-coast-escape',
+    slotId: 'packages-1',
+    title: 'South Coast Beach Escape',
+    category: 'beach',
+    badge: 'Popular',
+    duration: '6 Days',
+    description: 'Galle Fort, Mirissa whales, surf lessons and sunset stilt fishermen.',
+    features: ['Whale Watching', 'Surf Lesson', 'Beach Villa'],
+    price: '$589',
+    priceUnit: 'per person',
+    image: 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=80',
+    link: '/south-coast-escape.html',
+    sortOrder: 1,
+    deleted: false,
+    customAdded: false,
+  },
+  {
+    id: 'yala-safari',
+    slotId: 'packages-2',
+    title: 'Yala & Udawalawe Safari',
+    category: 'wildlife',
+    badge: 'Wild Pick',
+    duration: '4 Days',
+    description: 'Leopard safaris, elephant orphanage and a luxury tented camp.',
+    features: ['2 Safaris', 'Tented Camp', 'Naturalist'],
+    price: '$720',
+    priceUnit: 'per person',
+    image: 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80',
+    link: '/yala-safari.html',
+    sortOrder: 2,
+    deleted: false,
+    customAdded: false,
+  },
+  {
+    id: 'hill-country-trails',
+    slotId: 'packages-3',
+    title: 'Hill Country & Tea Trails',
+    category: 'adventure',
+    badge: 'Scenic',
+    duration: '7 Days',
+    description: "Ella Gap train, tea factory tours, Little Adam's Peak and waterfalls.",
+    features: ['Scenic Train', 'Tea Tasting', 'Hiking'],
+    price: '$810',
+    priceUnit: 'per person',
+    image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80',
+    link: '/hill-country-trails.html',
+    sortOrder: 3,
+    deleted: false,
+    customAdded: false,
+  },
+  {
+    id: 'honeymoon-special',
+    slotId: 'packages-4',
+    title: 'Honeymoon in Paradise',
+    category: 'beach',
+    badge: 'Romantic',
+    duration: '8 Days',
+    description: 'Private pool villa, couple spa, sunset cruise and candle-lit dinner.',
+    features: ['Pool Villa', 'Spa', 'Sunset Cruise'],
+    price: '$1,290',
+    priceUnit: 'per couple',
+    image: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=80',
+    link: '/honeymoon-special.html',
+    sortOrder: 4,
+    deleted: false,
+    customAdded: false,
+  },
+  {
+    id: 'grand-round-tour',
+    slotId: 'packages-5',
+    title: 'Grand Round Sri Lanka',
+    category: 'adventure',
+    badge: 'Grand Tour',
+    duration: '12 Days',
+    description: 'The full island — culture, coast, hills and wildlife in one epic loop.',
+    features: ['All Highlights', 'Private Guide', 'All Transfers'],
+    price: '$1,450',
+    priceUnit: 'per person',
+    image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80',
+    link: '/grand-round-tour.html',
+    sortOrder: 5,
+    deleted: false,
+    customAdded: false,
+  },
+];
 
 const ALLOWED_IMAGE_TYPES = {
   'image/jpeg': '.jpg',
@@ -56,7 +162,7 @@ const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
 let jwksCache = { keys: [], expiresAt: 0 };
-let memoryState = { slots: {}, customGallery: [], customHero: [] };
+let memoryState = { slots: {}, customGallery: [], customHero: [], packages: null };
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -120,7 +226,7 @@ async function hmacSha256(keyData, message) {
 }
 
 function getAllowedAdminEmails(env) {
-  const raw = (env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL).trim();
+  const raw = (env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAILS).trim();
   return raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
@@ -571,13 +677,14 @@ async function loadSiteOverrides(env) {
   }
   try {
     const obj = await r2GetRawObject(env, MANIFEST_OBJECT_KEY);
-    if (!obj) return { slots: {}, customGallery: [], customHero: [] };
+    if (!obj) return { slots: {}, customGallery: [], customHero: [], packages: null };
     const text = await new Response(obj.body).text();
     const parsed = JSON.parse(text);
     const state = {
       slots: parsed && typeof parsed.slots === 'object' && parsed.slots ? parsed.slots : {},
       customGallery: Array.isArray(parsed?.customGallery) ? parsed.customGallery : [],
       customHero: Array.isArray(parsed?.customHero) ? parsed.customHero : [],
+      packages: Array.isArray(parsed?.packages) ? parsed.packages : null,
     };
     memoryState = state;
     return state;
@@ -715,13 +822,119 @@ function findSlotInPages(pages, pageId, slotId) {
   return page.sections.flatMap((s) => s.slots).find((s) => s.slotId === slotId) || null;
 }
 
+function getWorkerPackages(state, includeDeleted = true) {
+  const base =
+    Array.isArray(state.packages) && state.packages.length > 0
+      ? state.packages.map((p, idx) => normalizeWorkerPackage(p, idx))
+      : DEFAULT_PACKAGES.map((p) => ({ ...p, features: [...p.features] }));
+  base.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  return includeDeleted ? base : base.filter((p) => !p.deleted);
+}
+
+function sanitizePackageFeatures(input) {
+  const raw = Array.isArray(input) ? input : typeof input === 'string' ? input.split(',') : [];
+  return raw
+    .map((f) => String(f || '').trim().slice(0, 60))
+    .filter(Boolean)
+    .slice(0, 8);
+}
+
+function normalizeWorkerPackage(pkg, idx = 0) {
+  const def = DEFAULT_PACKAGES.find((d) => d.id === pkg.id);
+  const category = PACKAGE_CATEGORIES.includes(pkg.category) ? pkg.category : def?.category || 'adventure';
+  return {
+    id: String(pkg.id || `pkg-${idx}`).slice(0, 128),
+    slotId: pkg.slotId || def?.slotId || `packages-${idx}`,
+    title: String(pkg.title || def?.title || 'Sri Lanka Tour').slice(0, 120),
+    category,
+    badge: String(pkg.badge ?? def?.badge ?? '').slice(0, 40),
+    duration: String(pkg.duration || def?.duration || '5 Days').slice(0, 40),
+    description: String(pkg.description ?? def?.description ?? '').slice(0, 500),
+    features: sanitizePackageFeatures(pkg.features ?? def?.features ?? []),
+    price: String(pkg.price || def?.price || '$599').slice(0, 30),
+    priceUnit: String(pkg.priceUnit ?? def?.priceUnit ?? 'per person').slice(0, 40),
+    image: String(pkg.image ?? def?.image ?? '').slice(0, 600),
+    link: String(pkg.link ?? def?.link ?? `/contact.html?tour=${encodeURIComponent(pkg.title || '')}`).slice(0, 300),
+    sortOrder: Number.isFinite(Number(pkg.sortOrder)) ? Number(pkg.sortOrder) : idx,
+    deleted: Boolean(pkg.deleted),
+    customAdded: typeof pkg.customAdded === 'boolean' ? pkg.customAdded : !def,
+  };
+}
+
+function sanitizePackagePayload(payload = {}, existing = null, nextOrder = 0) {
+  const title = String(payload.title ?? existing?.title ?? '').trim().slice(0, 120);
+  if (!title) throw new Error('Package name is required.');
+  const catRaw = String(payload.category ?? existing?.category ?? 'adventure').trim().toLowerCase();
+  const category = PACKAGE_CATEGORIES.includes(catRaw) ? catRaw : 'adventure';
+  const badge = String(payload.badge ?? existing?.badge ?? '').trim().slice(0, 40);
+  const duration = String(payload.duration ?? existing?.duration ?? '5 Days')
+    .replace(/^⏱\s*/, '')
+    .trim()
+    .slice(0, 40);
+  if (!duration) throw new Error('Duration is required.');
+  const description = String(payload.description ?? existing?.description ?? '').trim().slice(0, 500);
+  const features =
+    payload.features !== undefined
+      ? sanitizePackageFeatures(payload.features)
+      : [...(existing?.features || [])];
+  const price = String(payload.price ?? existing?.price ?? '$599').trim().slice(0, 30);
+  if (!price) throw new Error('Price is required.');
+  const priceUnit = String(payload.priceUnit ?? existing?.priceUnit ?? 'per person').trim().slice(0, 40);
+  const image = validateImageUrl(payload.image !== undefined ? payload.image : existing?.image || '');
+  const defaultLink = `/contact.html?tour=${encodeURIComponent(title)}`;
+  const link = validateImageUrl(payload.link !== undefined ? payload.link : existing?.link || defaultLink) || defaultLink;
+  const sortOrder = Number.isFinite(Number(payload.sortOrder))
+    ? Math.max(0, Math.min(10000, Math.round(Number(payload.sortOrder))))
+    : existing?.sortOrder ?? nextOrder;
+
+  return {
+    title,
+    category,
+    badge,
+    duration,
+    description,
+    features,
+    price,
+    priceUnit,
+    image: image.slice(0, 600),
+    link: link.slice(0, 300),
+    sortOrder,
+  };
+}
+
+function renderWorkerPackageCardHtml(pkg, idx, ctaLabel = 'Book →') {
+  const slotId = pkg.slotId || `packages-${idx}`;
+  const cleanTitle = escapeHtml(pkg.title);
+  const cleanDesc = escapeHtml(pkg.description);
+  const cleanBadge = escapeHtml(pkg.badge || 'Featured');
+  const cleanDuration = escapeHtml(String(pkg.duration || '5 Days').replace(/^⏱\s*/, ''));
+  const cleanPrice = escapeHtml(pkg.price || '$599');
+  const cleanUnit = escapeHtml(pkg.priceUnit || 'per person');
+  const cleanImage = escapeHtml(
+    pkg.image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'
+  );
+  const cleanLink = escapeHtml(pkg.link || `/contact.html?tour=${encodeURIComponent(pkg.title)}`);
+  const cleanCat = escapeHtml(pkg.category || 'adventure');
+  const featsHtml = (Array.isArray(pkg.features) ? pkg.features : [])
+    .slice(0, 8)
+    .map((f) => `<span>${escapeHtml(f)}</span>`)
+    .join('');
+
+  return `<article class="pkg-card reveal" data-pkg-id="${escapeHtml(pkg.id)}" data-cat="${cleanCat}"><div class="pkg-img"><a href="${cleanLink}"><img loading="lazy" decoding="async" src="${cleanImage}" alt="${cleanTitle}" data-slot="${escapeHtml(slotId)}"></a><span class="pkg-badge">${cleanBadge}</span><span class="pkg-days">⏱ ${cleanDuration}</span></div><div class="pkg-body"><h3><a href="${cleanLink}">${cleanTitle}</a></h3><p>${cleanDesc}</p><div class="pkg-feats">${featsHtml}</div><div class="pkg-foot"><div class="pkg-price"><small>From</small><strong>${cleanPrice}</strong><small>${cleanUnit}</small></div><a href="${cleanLink}" class="btn btn-primary">${escapeHtml(ctaLabel)}</a></div></div></article>`;
+}
+
 function transformHtmlWithOverrides(response, pageId, state) {
   const customItems = (state.customGallery || []).filter((c) => c.pageId === pageId && !c.deleted);
   const customHeroItems = (state.customHero || []).filter((c) => c.pageId === pageId && !c.deleted);
+  const hasPackagesOverride =
+    Array.isArray(state.packages) &&
+    state.packages.length > 0 &&
+    (pageId === 'home' || pageId === 'packages' || pageId === 'contact');
   const pageSlotPrefix = `${pageId}:`;
   const hasAnyOverride =
     customItems.length > 0 ||
     customHeroItems.length > 0 ||
+    hasPackagesOverride ||
     Object.keys(state.slots).some((k) => k.startsWith(pageSlotPrefix));
 
   if (!hasAnyOverride) {
@@ -800,6 +1013,32 @@ function transformHtmlWithOverrides(response, pageId, state) {
     });
   }
 
+  if (hasPackagesOverride) {
+    const activePkgs = getWorkerPackages(state, false);
+    if (pageId === 'home' || pageId === 'packages') {
+      const ctaLabel = pageId === 'packages' ? 'View Tour →' : 'Book →';
+      rewriter.on('#pkgGrid', {
+        element(el) {
+          const cardsMarkup = activePkgs.map((pkg, idx) => renderWorkerPackageCardHtml(pkg, idx, ctaLabel)).join('\n');
+          el.setInnerContent(cardsMarkup, { html: true });
+        },
+      });
+    } else if (pageId === 'contact') {
+      rewriter.on('#iTour', {
+        element(el) {
+          const optionsMarkup = [
+            `<option value="Custom Sri Lanka Tour">Custom Sri Lanka Tour (Tailor-made)</option>`,
+            ...activePkgs.map((pkg) => {
+              const dur = pkg.duration ? ` (${pkg.duration})` : '';
+              return `<option value="${escapeHtml(pkg.title)}">${escapeHtml(pkg.title)}${escapeHtml(dur)}</option>`;
+            }),
+          ].join('');
+          el.setInnerContent(optionsMarkup, { html: true });
+        },
+      });
+    }
+  }
+
   const transformed = rewriter.transform(response);
   transformed.headers.set('Cache-Control', 'no-cache');
   return transformed;
@@ -867,6 +1106,12 @@ export default {
         authConfigured: Boolean(apiKey),
         r2Status: getR2Status(env),
       });
+    }
+
+    // Public Tour Packages API
+    if (pathname === '/api/packages' && method === 'GET') {
+      const state = await loadSiteOverrides(env);
+      return jsonResponse({ packages: getWorkerPackages(state, false) });
     }
 
     // 3. Serve Cloudflare R2 media objects (/media/r2/*)
@@ -1296,6 +1541,138 @@ export default {
             await saveSiteOverrides(env, state);
           }
           return jsonResponse({ ok: true, applied });
+        }
+
+        // Tour Packages CRUD & Sync API
+        if (pathname === '/api/admin/packages' && method === 'GET') {
+          return jsonResponse({ packages: getWorkerPackages(state, true) });
+        }
+
+        if (pathname === '/api/admin/packages' && method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          const list = getWorkerPackages(state, true);
+          const fields = sanitizePackagePayload(body, null, list.length);
+          let id = '';
+          if (body.id && /^[a-zA-Z0-9_-]{1,128}$/.test(String(body.id).trim())) {
+            id = String(body.id).trim();
+          } else {
+            const slug =
+              fields.title
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 48) || 'tour';
+            id = `${slug}-${Date.now().toString(36)}`;
+          }
+          if (list.some((p) => p.id === id)) {
+            id = `${id.slice(0, 100)}-${Date.now().toString(36)}`;
+          }
+          const maxOrder = list.reduce((max, p) => Math.max(max, p.sortOrder ?? 0), -1);
+          const pkg = {
+            id,
+            slotId: `pkg-${id}`.slice(0, 128),
+            ...fields,
+            sortOrder: body.sortOrder !== undefined ? fields.sortOrder : maxOrder + 1,
+            deleted: false,
+            customAdded: true,
+          };
+          state.packages = [...list, pkg].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+          await saveSiteOverrides(env, state);
+          return jsonResponse({ ok: true, package: pkg }, 201);
+        }
+
+        if (pathname === '/api/admin/packages/sync' && method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          const records = body?.packages;
+          if (!Array.isArray(records)) {
+            return jsonResponse({ error: 'packages array is required.' }, 400);
+          }
+          const list = getWorkerPackages(state, true);
+          const byId = new Map(list.map((p) => [p.id, p]));
+          let changed = false;
+          for (const rec of records) {
+            if (!rec || !rec.id || !/^[a-zA-Z0-9_-]{1,128}$/.test(String(rec.id))) continue;
+            const id = String(rec.id);
+            const existing = byId.get(id);
+            const def = DEFAULT_PACKAGES.find((d) => d.id === id);
+            byId.set(
+              id,
+              normalizeWorkerPackage(
+                {
+                  ...existing,
+                  ...rec,
+                  id,
+                  slotId: existing?.slotId || def?.slotId || `pkg-${id}`,
+                  customAdded: typeof rec.customAdded === 'boolean' ? rec.customAdded : !def,
+                },
+                byId.size
+              )
+            );
+            changed = true;
+          }
+          if (changed) {
+            state.packages = Array.from(byId.values()).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+            await saveSiteOverrides(env, state);
+          }
+          return jsonResponse({ ok: true, packages: getWorkerPackages(state, true) });
+        }
+
+        const pkgRestoreMatch = pathname.match(/^\/api\/admin\/packages\/([^/]+)\/restore$/);
+        if (pkgRestoreMatch && method === 'POST') {
+          const pkgId = decodeURIComponent(pkgRestoreMatch[1]);
+          const def = DEFAULT_PACKAGES.find((d) => d.id === pkgId);
+          if (!def) {
+            return jsonResponse({ error: 'Only built-in tour packages can be restored to defaults.' }, 400);
+          }
+          const list = getWorkerPackages(state, true);
+          const idx = list.findIndex((p) => p.id === pkgId);
+          const restored = { ...def, features: [...def.features] };
+          if (idx === -1) list.push(restored);
+          else list[idx] = restored;
+          state.packages = list.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+          await saveSiteOverrides(env, state);
+          return jsonResponse({ ok: true, package: restored });
+        }
+
+        const pkgMatch = pathname.match(/^\/api\/admin\/packages\/([^/]+)$/);
+        if (pkgMatch && method === 'PUT') {
+          const pkgId = decodeURIComponent(pkgMatch[1]);
+          const list = getWorkerPackages(state, true);
+          const idx = list.findIndex((p) => p.id === pkgId);
+          if (idx === -1) {
+            return jsonResponse({ error: `Tour package ${pkgId} not found.` }, 404);
+          }
+          const existing = list[idx];
+          const fields = sanitizePackagePayload(await request.json().catch(() => ({})), existing, idx);
+          const updated = {
+            ...existing,
+            ...fields,
+            deleted: existing.deleted,
+          };
+          list[idx] = updated;
+          state.packages = list.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+          await saveSiteOverrides(env, state);
+          return jsonResponse({ ok: true, package: updated });
+        }
+
+        if (pkgMatch && method === 'DELETE') {
+          const pkgId = decodeURIComponent(pkgMatch[1]);
+          const list = getWorkerPackages(state, true);
+          const idx = list.findIndex((p) => p.id === pkgId);
+          if (idx === -1) {
+            return jsonResponse({ error: `Tour package ${pkgId} not found.` }, 404);
+          }
+          const existing = list[idx];
+          if (existing.customAdded) {
+            state.packages = list.filter((p) => p.id !== pkgId);
+            await saveSiteOverrides(env, state);
+            return jsonResponse({ ok: true, removedPermanently: true, package: null });
+          }
+          const updated = { ...existing, deleted: true };
+          list[idx] = updated;
+          state.packages = list;
+          await saveSiteOverrides(env, state);
+          return jsonResponse({ ok: true, removedPermanently: false, package: updated });
         }
 
         return jsonResponse({ error: 'Admin endpoint not found.' }, 404);
