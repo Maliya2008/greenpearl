@@ -399,9 +399,9 @@ function initAnimations() {
     if (!prefersReduced) {
       gsap.fromTo(
         heroImg,
-        { scale: 1.02 },
+        { scale: 1 },
         {
-          scale: 1.09,
+          scale: 1.035,
           duration: 12,
           ease: 'sine.inOut',
           repeat: -1,
@@ -418,7 +418,7 @@ function initAnimations() {
       gsap.set(img, {
         opacity: idx === 0 ? 1 : 0,
         zIndex: idx === 0 ? 1 : 0,
-        scale: 1.02,
+        scale: 1,
         force3D: true,
       });
     });
@@ -433,7 +433,7 @@ function initAnimations() {
     const startKenBurns = (img) => {
       if (prefersReduced) return;
       gsap.killTweensOf(img, 'scale');
-      gsap.fromTo(img, { scale: 1.02 }, { scale: 1.09, duration: 7, ease: 'sine.inOut', force3D: true });
+      gsap.fromTo(img, { scale: 1 }, { scale: 1.035, duration: 7, ease: 'sine.inOut', force3D: true });
     };
     startKenBurns(heroImgs[0]);
 
