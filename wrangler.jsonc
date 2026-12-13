@@ -35,5 +35,11 @@
       "/privacy",
       "/terms"
     ]
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "greenpearltravels",
+      "bucket_name": "greenpearltravels"
+    }
+  ]
 }

@@ -255,6 +255,10 @@ async function verifyFirebaseAdmin(request, env) {
   }
 }
 
+function getR2BucketBinding(env) {
+  return env.greenpearltravels || env.R2_BUCKET || null;
+}
+
 function getR2Config(env) {
   const accountId = (env.R2_ACCOUNT_ID || '').trim();
   const accessKeyId = (env.R2_ACCESS_KEY_ID || '').trim();
@@ -264,6 +268,7 @@ function getR2Config(env) {
   const explicitEndpoint = (env.R2_ENDPOINT || '').trim().replace(/\/+$/, '');
   const endpoint =
     explicitEndpoint || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : '');
+  const binding = getR2BucketBinding(env);
 
   return {
     accountId,
@@ -272,7 +277,7 @@ function getR2Config(env) {
     bucketName,
     publicUrl,
     endpoint,
-    hasBinding: Boolean(env.R2_BUCKET),
+    hasBinding: Boolean(binding),
   };
 }
 
@@ -282,7 +287,7 @@ function getR2Status(env) {
     return {
       configured: true,
       missing: [],
-      bucket: cfg.bucketName || 'R2_BUCKET',
+      bucket: cfg.bucketName || (env.greenpearltravels ? 'greenpearltravels' : 'R2_BUCKET'),
       publicUrl: cfg.publicUrl || null,
       servingMode: cfg.publicUrl ? 'r2-public-url' : 'r2-server-proxy',
     };
@@ -462,8 +467,9 @@ function parseListObjectsXml(xmlText) {
 }
 
 async function r2ListObjects(env) {
-  if (env.R2_BUCKET) {
-    const listed = await env.R2_BUCKET.list({ prefix: KEY_PREFIX, limit: 500 });
+  const bucket = getR2BucketBinding(env);
+  if (bucket) {
+    const listed = await bucket.list({ prefix: KEY_PREFIX, limit: 500 });
     return (listed.objects || [])
       .filter((obj) => obj.key && !obj.key.endsWith('/'))
       .map((obj) => ({
@@ -499,8 +505,9 @@ async function r2ListObjects(env) {
 }
 
 async function r2GetRawObject(env, key) {
-  if (env.R2_BUCKET) {
-    const obj = await env.R2_BUCKET.get(key);
+  const bucket = getR2BucketBinding(env);
+  if (bucket) {
+    const obj = await bucket.get(key);
     if (!obj) return null;
     return {
       body: obj.body,
@@ -525,8 +532,9 @@ async function r2GetRawObject(env, key) {
 }
 
 async function r2PutRawObject(env, key, bodyBytes, contentType, cacheControl) {
-  if (env.R2_BUCKET) {
-    await env.R2_BUCKET.put(key, bodyBytes, {
+  const bucket = getR2BucketBinding(env);
+  if (bucket) {
+    await bucket.put(key, bodyBytes, {
       httpMetadata: { contentType, cacheControl },
     });
     return;
@@ -546,8 +554,9 @@ async function r2PutRawObject(env, key, bodyBytes, contentType, cacheControl) {
 }
 
 async function r2DeleteRawObject(env, key) {
-  if (env.R2_BUCKET) {
-    await env.R2_BUCKET.delete(key);
+  const bucket = getR2BucketBinding(env);
+  if (bucket) {
+    await bucket.delete(key);
     return;
   }
   const resp = await r2S3Request(env, { method: 'DELETE', objectKey: key });
